@@ -1,0 +1,9 @@
+build/
+engine/railplanner-engine
+*.png
+!icons/*.png
+sailfish/documentation.list
+sailfish/prebuilt/
+realtime.log
+ngdebug.txt
+*.log

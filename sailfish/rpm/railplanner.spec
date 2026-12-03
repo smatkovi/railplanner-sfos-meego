@@ -1,0 +1,57 @@
+Name:       railplanner
+
+Summary:    Offline train connections for Europe with the Rail Planner timetable (unofficial)
+Version:    0.1.0
+Release:    1
+License:    GPLv3
+URL:        https://github.com/smatkovi/railplanner-sfos-meego
+Source0:    %{name}-%{version}.tar.bz2
+# The HAFAS kernel taken from the Android app exists for arm64 (and for
+# soft-float armv7, which only fits Harmattan) -- so aarch64 only.
+ExclusiveArch: aarch64
+Requires:   sailfishsilica-qt5 >= 0.10.9
+Requires:   zlib
+BuildRequires:  pkgconfig(sailfishapp) >= 1.0.2
+BuildRequires:  pkgconfig(Qt5Core)
+BuildRequires:  pkgconfig(Qt5Qml)
+BuildRequires:  pkgconfig(Qt5Quick)
+BuildRequires:  pkgconfig(zlib)
+BuildRequires:  desktop-file-utils
+
+%description
+Unofficial offline journey planner for European trains. It runs the HAFAS
+kernel and timetable of the Interrail/Eurail Rail Planner Android app,
+which are imported once from the user's own copy of the app (.xapk); this
+package contains neither. Not affiliated with Eurail B.V. or HaCon.
+
+%prep
+%setup -q -n %{name}-%{version}
+
+%build
+make -C ../engine CC=gcc CFLAGS="%{optflags}"
+%qmake5 railplanner.pro VERSION=%{version}
+%make_build
+
+%install
+%qmake5_install
+install -D -m 755 ../engine/railplanner-engine %{buildroot}/usr/libexec/railplanner/railplanner-engine
+# the pass service is a static Rust binary built by tools/build-pass.sh
+install -D -m 755 prebuilt/%{_target_cpu}/railplanner-pass %{buildroot}/usr/libexec/railplanner/railplanner-pass
+desktop-file-install --delete-original \
+  --dir %{buildroot}%{_datadir}/applications \
+  %{buildroot}%{_datadir}/applications/*.desktop
+
+%files
+%defattr(-,root,root,-)
+%{_bindir}/%{name}
+%{_datadir}/%{name}
+%{_datadir}/applications/%{name}.desktop
+%{_datadir}/icons/hicolor/*/apps/%{name}.png
+/usr/libexec/railplanner
+
+%changelog
+* Thu Dec 03 2026 Sebastian Matkovich <sebastian.matkovich@gmail.com> - 0.1.0-1
+- First version: offline station search and connections (earlier/later,
+  via, filters as in Rail Planner), import from the user's .xapk.
+- Mobile pass: add a pass (guest login, e-mail code), activate it, travel
+  days and home country trips, barcode and security image offline.

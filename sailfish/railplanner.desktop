@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+X-Nemo-Application-Type=silica-qt5
+Icon=railplanner
+Exec=railplanner
+Name=RailPlanner
+Comment=Offline train connections for Europe (unofficial)
+
+# Sandbox: Downloads to read the user's Rail Planner package (.xapk) once;
+# the extracted timetable lives under ~/.local/share/org.smatkovi/railplanner.
+# Internet only for the mobile pass (railplanner-pass).
+[X-Sailjail]
+Permissions=Downloads;Internet
+OrganizationName=org.smatkovi
+ApplicationName=railplanner

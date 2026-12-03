@@ -1,0 +1,27 @@
+[package]
+name = "railplanner-pass"
+version = "0.1.0"
+edition = "2021"
+
+# Mobile pass for RailPlanner on Sailfish OS and MeeGo Harmattan: reads
+# requests from stdin (same line protocol as the engine), talks to the
+# Eurail mobile pass API (AWS Cognito guest login, REST), answers on stdout.
+
+[dependencies]
+# TLS via native-tls -> OpenSSL, compiled in statically: Qt 4.7 on the N9
+# cannot do TLS 1.2, and a static binary does not depend on the phone's libs.
+ureq = { version = "2.12", default-features = false, features = ["native-tls", "gzip"] }
+native-tls = { version = "0.2", features = ["vendored"] }
+serde_json = "1"
+num-bigint = "0.4"
+sha2 = "0.10"
+hmac = "0.12"
+base64 = "0.22"
+getrandom = "0.2"
+
+[profile.release]
+strip = true
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"

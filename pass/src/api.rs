@@ -1,0 +1,272 @@
+//! Commands of the pass service. Every change on the server (redeem,
+//! activations) only happens on an explicit command from the interface,
+//! which asks the user first.
+
+use crate::konto::{Konto, PASS_API};
+use crate::netz::{Antwort, Netz, Rumpf};
+use serde_json::{json, Value};
+use std::path::PathBuf;
+use std::sync::Mutex;
+
+// versions of the mobile pass terms and privacy policy the app accepts
+// when redeeming (strings version_local_tcmp / version_local_ppmp)
+const TC_VERSION: i64 = 4;
+const PP_VERSION: i64 = 3;
+
+pub struct Kontext {
+    pub netz: Netz,
+    pub konto: Konto,
+    ordner: PathBuf,
+    passes: Mutex<Value>,
+}
+
+impl Kontext {
+    pub fn neu(ordner: PathBuf) -> Kontext {
+        let _ = std::fs::create_dir_all(ordner.join("img"));
+        let passes = std::fs::read(ordner.join("passes.json"))
+            .ok()
+            .and_then(|b| serde_json::from_slice(&b).ok())
+            .unwrap_or_else(|| json!({}));
+        Kontext { netz: Netz::neu(), konto: Konto::neu(&ordner), ordner, passes: Mutex::new(passes) }
+    }
+
+    fn pass_merken(&self, p: &Value) {
+        if let Some(id) = p["id"].as_str() {
+            let mut alle = self.passes.lock().unwrap();
+            alle[id] = p.clone();
+            let _ = crate::ablage::schreiben_geheim(&self.ordner.join("passes.json"), &alle);
+        }
+    }
+    fn pass(&self, id: &str) -> Result<Value, String> {
+        let alle = self.passes.lock().unwrap();
+        if alle[id].is_object() { Ok(alle[id].clone()) } else { Err("Unbekannter Pass".into()) }
+    }
+
+    fn kopf(&self, mit_geraet: bool) -> Result<Vec<(String, String)>, String> {
+        let tok = self.konto.token(&self.netz)?;
+        let mut k = vec![
+            ("Authorization".to_string(), format!("Bearer {}", tok)),
+            ("User-Agent".to_string(), self.konto.user_agent()),
+            ("Accept-Language".to_string(), "de".to_string()),
+        ];
+        if mit_geraet {
+            k.push(("X-Device-ID".to_string(), self.konto.geraet(&self.netz)?));
+        }
+        Ok(k)
+    }
+
+    fn rufen(&self, methode: &str, pfad: &str, rumpf: Option<&Value>) -> Result<Antwort, String> {
+        let kopf = self.kopf(true)?;
+        let r = match rumpf { Some(v) => Rumpf::Json(v), None => Rumpf::Keiner };
+        // personal data (names, birth date) -> never into the log
+        self.netz.senden(methode, &format!("{}{}", PASS_API, pfad), &kopf, r, true)
+    }
+
+    /// A pass from a 2xx answer, otherwise the server's error as text.
+    fn pass_antwort(&self, a: Antwort) -> Result<Value, String> {
+        if a.status >= 400 {
+            return Err(fehler(&a));
+        }
+        let p = a.json()?;
+        self.pass_merken(&p);
+        Ok(zusammenfassung(&p))
+    }
+}
+
+fn fehler(a: &Antwort) -> String {
+    let v: Value = serde_json::from_str(&a.text).unwrap_or(Value::Null);
+    let code = v["code"].as_str().unwrap_or("");
+    let text = match code {
+        "ALREADY_REDEEMED" | "DEVICE_BIND_ERROR" => "Der Pass ist schon auf einem anderen Telefon.",
+        "ALREADY_REDEEMED_NO_UNREDEEM" | "DEVICE_BIND_NO_UNREDEEM_ERROR" => "Der Pass ist auf einem anderen Telefon und kann nicht mehr umziehen.",
+        "NO_PASSES_FOR_REDEEM" | "VALIDATION_ERROR" => "Passnummer und Nachname passen nicht zusammen.",
+        "MFA_TOKEN_EXPIRED" => "Der Code ist abgelaufen. Bitte neu anfordern.",
+        "MFA_VALIDATION_ERROR" => "Der Code stimmt nicht.",
+        "MFA_MAX_ATTEMPTS_EXCEEDED" => "Zu viele falsche Codes. Bitte später erneut versuchen.",
+        "DAY_ALREADY_ACTIVATED" => "Dieser Tag ist schon aktiviert.",
+        "TRAVEL_DATE_OUT_OF_PASS_START_END_DATE" => "Das Datum liegt außerhalb der Gültigkeit des Passes.",
+        "TRAVEL_DATE_IN_THE_PAST" => "Das Datum liegt in der Vergangenheit.",
+        "START_DATE_IN_THE_PAST_OR_TODAY" | "PASS_START_DATE_IN_THE_PAST" => "Das Startdatum muss in der Zukunft liegen.",
+        "PASS_IS_BLOCKED" => "Der Pass ist gesperrt.",
+        "PASS_IS_EXPIRED" => "Der Pass ist abgelaufen.",
+        "ACTIVATE_NOT_POSSIBLE" => "Aktivieren ist nicht möglich.",
+        "INVALID_VERSION" => "Der Pass wurde inzwischen geändert. Bitte aktualisieren.",
+        "INBOUND_OUTBOUND_ALREADY_ACTIVATED" => "Diese Heimatland-Fahrt ist schon eingetragen.",
+        "INBOUND_OUTBOUND_DATE_IN_THE_PAST_OR_TODAY" => "Heimatland-Fahrten lassen sich nur für künftige Tage ändern.",
+        "INCOMPATIBLE_MOBILE_APPLICATION" => "Der Server lehnt diese App-Version ab.",
+        "FILE_HAS_NOT_BEEN_GENERATED_YET" => "Das Ticket ist noch nicht fertig. Gleich nochmal versuchen.",
+        _ => "",
+    };
+    if !text.is_empty() {
+        return text.to_string();
+    }
+    let msg = v["message"].as_str().unwrap_or("");
+    format!("Server: HTTP {} {} {}", a.status, code, if msg.is_empty() { a.text.chars().take(160).collect::<String>() } else { msg.to_string() })
+}
+
+/// What the interface shows; the full server object stays in passes.json.
+fn zusammenfassung(p: &Value) -> Value {
+    let reisende: Vec<Value> = p["travellers"].as_array().cloned().unwrap_or_default().iter()
+        .map(|t| json!({"first": t["firstName"], "last": t["lastName"], "category": t["category"], "residence": t["countryOfResidence"], "birth": t["dateOfBirth"]}))
+        .collect();
+    let name = p["product"]["productName"]["de"].as_str()
+        .or(p["product"]["productName"]["en"].as_str())
+        .map(String::from)
+        .or_else(|| p["product"]["productName"].as_object().and_then(|m| m.values().next()).and_then(|v| v.as_str()).map(String::from))
+        .unwrap_or_default();
+    let tage: Vec<Value> = p["travels"].as_array().cloned().unwrap_or_default().iter()
+        .map(|t| json!({"id": t["id"], "date": t["date"], "activatedOn": t["activatedOn"], "class": t["travellingClass"], "type": t["type"], "countries": t["countries"],
+                        "ticket": t["travelVersion"]["barcodeToken"].is_string()}))
+        .collect();
+    json!({
+        "id": p["id"], "passNumber": p["passNumber"], "state": p["state"], "version": p["version"],
+        "name": name, "class": p["product"]["travellingClass"], "type": p["product"]["productType"],
+        "validity": p["product"]["validityPeriod"], "amount": p["product"]["validityAmount"],
+        "start": p["startDate"], "end": p["endDate"], "expiry": p["expiryDate"],
+        "firstActivation": p["firstPossibleActivationDate"],
+        "travellers": reisende, "travels": tage, "inout": p["inboundoutbound"],
+    })
+}
+
+fn s<'a>(w: &'a Value, k: &str) -> Result<&'a str, String> {
+    w[k].as_str().filter(|x| !x.is_empty()).ok_or_else(|| format!("{} fehlt", k))
+}
+fn datum(w: &Value) -> Result<String, String> {
+    let d = s(w, "date")?;
+    let ok = d.len() == 10 && d.as_bytes()[4] == b'-' && d.as_bytes()[7] == b'-';
+    if ok { Ok(d.to_string()) } else { Err("Datum im Format JJJJ-MM-TT".into()) }
+}
+
+pub fn bearbeiten(k: &Kontext, befehl: &str, w: &Value) -> Result<Value, String> {
+    match befehl {
+        "status" => {
+            let alle = k.passes.lock().unwrap();
+            let liste: Vec<Value> = alle.as_object().map(|m| m.values().map(zusammenfassung).collect()).unwrap_or_default();
+            Ok(json!({"account": k.konto.status(), "passes": liste}))
+        }
+        // log in (guest) and register the device, without touching any pass
+        "connect" => {
+            k.konto.token(&k.netz)?;
+            k.konto.geraet(&k.netz)?;
+            Ok(k.konto.status())
+        }
+        "refresh" => {
+            let ids: Vec<String> = k.passes.lock().unwrap().as_object().map(|m| m.keys().cloned().collect()).unwrap_or_default();
+            let mut liste = vec![];
+            for id in ids {
+                let a = k.rufen("GET", &format!("mobile/passes/{}", id), None)?;
+                liste.push(k.pass_antwort(a)?);
+            }
+            Ok(json!({"passes": liste}))
+        }
+        // add a pass to this phone: first without code -> e-mail with a code (202)
+        "redeem" => {
+            let nummer = s(w, "passNumber")?.trim().to_uppercase();
+            let name = s(w, "lastName")?.trim().to_string();
+            let mut rumpf = json!({
+                "passNumber": nummer, "travellerLastName": name,
+                "legal": {"termsAndConditionsVersionRedeeming": TC_VERSION, "privacyPolicyVersionRedeeming": PP_VERSION}
+            });
+            if let Some(code) = w["code"].as_str().filter(|c| !c.trim().is_empty()) {
+                rumpf["token"] = json!(code.trim());
+            }
+            let neu = w["newPhone"].as_bool().unwrap_or(false);
+            let a = k.rufen("PUT", &format!("mobile/passes/redeem?newPhone={}", neu), Some(&rumpf))?;
+            if a.status == 202 {
+                let v = a.json()?;
+                return Ok(json!({"needCode": true, "email": v["emailSentTo"], "validUntil": v["validUntil"]}));
+            }
+            if a.status >= 400 {
+                return Err(fehler(&a));
+            }
+            let v = a.json()?;
+            let liste: Vec<Value> = match v { Value::Array(l) => l, p => vec![p] };
+            let mut aus = vec![];
+            for p in liste {
+                k.pass_merken(&p);
+                aus.push(zusammenfassung(&p));
+            }
+            Ok(json!({"passes": aus}))
+        }
+        // first travel day = start of validity
+        "activate_pass" => {
+            let id = s(w, "passId")?;
+            let p = k.pass(id)?;
+            let a = k.rufen("POST", &format!("mobile/passes/{}/activate?version={}", id, p["version"]), Some(&json!({"date": datum(w)?})))?;
+            k.pass_antwort(a)
+        }
+        "change_start" => {
+            let id = s(w, "passId")?;
+            let p = k.pass(id)?;
+            let a = k.rufen("PATCH", &format!("mobile/passes/{}/activate?version={}", id, p["version"]), Some(&json!({"date": datum(w)?})))?;
+            k.pass_antwort(a)
+        }
+        "deactivate_pass" => {
+            let id = s(w, "passId")?;
+            let p = k.pass(id)?;
+            let a = k.rufen("DELETE", &format!("mobile/passes/{}/activate?version={}", id, p["version"]), None)?;
+            k.pass_antwort(a)
+        }
+        // a travel day (flexi pass); inout: the day also holds a home country trip
+        "activate_day" => {
+            let id = s(w, "passId")?;
+            let p = k.pass(id)?;
+            let io = w["inout"].as_bool().unwrap_or(false);
+            let a = k.rufen("POST", &format!("mobile/passes/{}/travels/activate?changePass=false&version={}&inboundoutbound={}", id, p["version"], io),
+                            Some(&json!({"date": datum(w)?})))?;
+            k.pass_antwort(a)
+        }
+        "deactivate_day" => {
+            let id = s(w, "passId")?;
+            let p = k.pass(id)?;
+            let t = w["travelId"].as_i64().ok_or("travelId fehlt")?;
+            let a = k.rufen("DELETE", &format!("mobile/passes/{}/travels/{}/activate?changePass=false&version={}", id, t, p["version"]), None)?;
+            k.pass_antwort(a)
+        }
+        "activate_inout" => {
+            let id = s(w, "passId")?;
+            let p = k.pass(id)?;
+            let a = k.rufen("PATCH", &format!("mobile/passes/{}/inboundoutbound?version={}", id, p["version"]), Some(&json!({"date": datum(w)?})))?;
+            k.pass_antwort(a)
+        }
+        "deactivate_inout" => {
+            let id = s(w, "passId")?;
+            let p = k.pass(id)?;
+            let io = w["inoutId"].as_i64().ok_or("inoutId fehlt")?;
+            let a = k.rufen("DELETE", &format!("mobile/passes/{}/inboundoutbound/{}?version={}", id, io, p["version"]), None)?;
+            k.pass_antwort(a)
+        }
+        // barcode + security image of a travel day, cached for offline use
+        "ticket" => {
+            let id = s(w, "passId")?;
+            let t = w["travelId"].as_i64().ok_or("travelId fehlt")?;
+            let p = k.pass(id)?;
+            let reise = p["travels"].as_array().and_then(|l| l.iter().find(|x| x["id"].as_i64() == Some(t)).cloned())
+                .ok_or("Unbekannter Reisetag")?;
+            let v = &reise["travelVersion"];
+            let mut aus = json!({});
+            for (art, pfad, tk, vk, hk, hv) in [
+                ("barcode", "barcode", "barcodeToken", "barcodeVersion", "X-Barcode-Token", "X-Barcode-Version"),
+                ("security", "securityImage", "securityImageToken", "securityImageVersion", "X-Security-Image-Token", "X-Security-Image-Version"),
+            ] {
+                let tok = v[tk].as_str().ok_or("Für diesen Tag gibt es noch kein Ticket.")?;
+                let ver = v[vk].as_str().unwrap_or("");
+                let datei = k.ordner.join("img").join(format!("{}-{}-{}-{}.png", id, t, art, ver));
+                if !datei.exists() {
+                    let mut kopf = k.kopf(false)?;
+                    kopf.push((hk.to_string(), tok.to_string()));
+                    kopf.push((hv.to_string(), ver.to_string()));
+                    let (st, roh) = k.netz.holen_roh_mit(&format!("{}mobile/passes/{}/travels/{}/{}", PASS_API, id, t, pfad), &kopf)?;
+                    if st >= 400 {
+                        let a = Antwort { status: st, text: String::from_utf8_lossy(&roh).into_owned(), ort: None };
+                        return Err(fehler(&a));
+                    }
+                    crate::ablage::schreiben_roh(&datei, &roh).map_err(|e| e.to_string())?;
+                }
+                aus[art] = json!(datei.to_string_lossy());
+            }
+            Ok(aus)
+        }
+        _ => Err(format!("Unbekannter Befehl {}", befehl)),
+    }
+}
