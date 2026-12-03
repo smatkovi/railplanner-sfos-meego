@@ -5,7 +5,7 @@ TARGET = railplanner
 CONFIG += sailfishapp c++11
 
 isEmpty(VERSION) {
-    VERSION = 0.3.2
+    VERSION = 0.3.3
 }
 DEFINES += APP_VERSION=\\\"$$VERSION\\\"
 DEFINES += ENGINE=\\\"/usr/libexec/railplanner/railplanner-engine\\\"

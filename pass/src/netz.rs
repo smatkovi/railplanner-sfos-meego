@@ -48,8 +48,10 @@ impl Netz {
             .tls_connector(Arc::new(tls_einrichten()))
             .user_agent(UA)
             // 2G: der Verbindungsaufbau allein kann zehn Sekunden dauern.
-            .timeout_connect(Duration::from_secs(30))
-            .timeout(Duration::from_secs(60))
+            // 2G (EDGE/GPRS): set-up alone can take many seconds, a ticket
+            // image a minute or more
+            .timeout_connect(Duration::from_secs(45))
+            .timeout(Duration::from_secs(180))
             .max_idle_connections_per_host(4)
             // Weiterleitungen selbst: ureq liesse dabei den
             // Authorization-Kopf fallen (POST v3/flow antwortet mit 303).
@@ -98,7 +100,21 @@ impl Netz {
             Err(ureq::Error::Status(_, a)) => a,
             Err(ureq::Error::Transport(t)) => {
                 protokoll(&format!("netz: {} {} -> {}", methode, pfad, t));
-                return Err(transportfehler(&t));
+                // a dropped 2G connection: try a read once more (a fresh
+                // connection); anything that changes data is never repeated
+                if methode == "GET" {
+                    let mut nochmal = self.agent.request(methode, url).set("Accept", "application/json");
+                    for (k, v) in kopf {
+                        nochmal = nochmal.set(k, v);
+                    }
+                    match nochmal.call() {
+                        Ok(a) => a,
+                        Err(ureq::Error::Status(_, a)) => a,
+                        Err(ureq::Error::Transport(t2)) => return Err(transportfehler(&t2)),
+                    }
+                } else {
+                    return Err(transportfehler(&t));
+                }
             }
         };
         let status = antwort.status();
@@ -136,7 +152,18 @@ impl Netz {
         let antwort = match anfrage.call() {
             Ok(a) => a,
             Err(ureq::Error::Status(_, a)) => a,
-            Err(ureq::Error::Transport(t)) => return Err(transportfehler(&t)),
+            Err(ureq::Error::Transport(_)) => {
+                // second try on a fresh connection (2G drops)
+                let mut nochmal = self.agent.get(url);
+                for (k, v) in kopf {
+                    nochmal = nochmal.set(k, v);
+                }
+                match nochmal.call() {
+                    Ok(a) => a,
+                    Err(ureq::Error::Status(_, a)) => a,
+                    Err(ureq::Error::Transport(t)) => return Err(transportfehler(&t)),
+                }
+            }
         };
         let status = antwort.status();
         let mut roh = Vec::new();

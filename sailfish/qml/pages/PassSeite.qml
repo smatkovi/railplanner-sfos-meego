@@ -17,7 +17,8 @@ Page {
         ziel: Pass
         onFertig: {
             seite.passes = daten.passes
-            if (daten.passes.length > 0) seite.neuLaden()
+            // 2G: only fetch by itself when the saved state is older than 6 h
+            if (daten.passes.length > 0 && daten.age > 6 * 3600) seite.neuLaden()
         }
     }
     Anfrage {

@@ -19,7 +19,7 @@ Page {
     Anfrage {
         id: st
         ziel: Pass
-        onFertig: { seite.passes = daten.passes; if (daten.passes.length > 0) neu.senden("refresh", {}) }
+        onFertig: { seite.passes = daten.passes; if (daten.passes.length > 0 && daten.age > 6 * 3600) neu.senden("refresh", {}) }
     }
     Anfrage {
         id: neu

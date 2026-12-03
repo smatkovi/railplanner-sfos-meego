@@ -36,6 +36,34 @@ impl Kontext {
         Kontext { netz: Netz::neu(), konto: Konto::neu(&ordner), ordner, passes: Mutex::new(passes), fahrten: Mutex::new(fahrten) }
     }
 
+    fn aktualisiert_merken(&self) {
+        let _ = crate::ablage::schreiben_geheim(&self.ordner.join("meta.json"), &json!({"refreshed": crate::konto::jetzt()}));
+    }
+    fn aktualisiert(&self) -> u64 {
+        std::fs::read(self.ordner.join("meta.json")).ok()
+            .and_then(|b| serde_json::from_slice::<Value>(&b).ok())
+            .and_then(|v| v["refreshed"].as_u64()).unwrap_or(0)
+    }
+
+    /// Fetch the barcode and security image of every travel day from today on
+    /// that is not on the phone yet -- right after an activation, over the
+    /// connection that is still open, so the ticket later shows offline.
+    fn bilder_vorladen(&self, pass_id: &str) {
+        let p = match self.pass(pass_id) { Ok(p) => p, Err(_) => return };
+        let heute = {
+            let (y, m, d) = crate::srp::civil((crate::konto::jetzt() / 86400) as i64);
+            format!("{:04}-{:02}-{:02}", y, m, d)
+        };
+        for r in p["travels"].as_array().cloned().unwrap_or_default() {
+            if r["date"].as_str().map(|d| d >= heute.as_str()) != Some(true) {
+                continue;
+            }
+            if let Some(t) = r["id"].as_i64() {
+                let _ = bearbeiten(self, "ticket", &json!({"passId": pass_id, "travelId": t}));
+            }
+        }
+    }
+
     fn pass_merken(&self, p: &Value) {
         if let Some(id) = p["id"].as_str() {
             let mut alle = self.passes.lock().unwrap();
@@ -215,7 +243,10 @@ pub fn bearbeiten(k: &Kontext, befehl: &str, w: &Value) -> Result<Value, String>
         "status" => {
             let alle = k.passes.lock().unwrap();
             let liste: Vec<Value> = alle.as_object().map(|m| m.values().map(zusammenfassung).collect()).unwrap_or_default();
-            Ok(json!({"account": k.konto.status(), "passes": liste}))
+            // seconds since the last refresh: the interface only refreshes on its
+            // own when the saved state is old (2G: no traffic on every visit)
+            let alter = crate::konto::jetzt().saturating_sub(k.aktualisiert());
+            Ok(json!({"account": k.konto.status(), "passes": liste, "age": alter}))
         }
         // log in (guest) and register the device, without touching any pass
         "connect" => {
@@ -230,6 +261,7 @@ pub fn bearbeiten(k: &Kontext, befehl: &str, w: &Value) -> Result<Value, String>
                 let a = k.rufen("GET", &format!("mobile/passes/{}", id), None)?;
                 liste.push(k.pass_antwort(a)?);
             }
+            k.aktualisiert_merken();
             Ok(json!({"passes": liste}))
         }
         // add a pass to this phone: first without code -> e-mail with a code (202)
@@ -266,7 +298,11 @@ pub fn bearbeiten(k: &Kontext, befehl: &str, w: &Value) -> Result<Value, String>
             let id = s(w, "passId")?;
             let p = k.pass(id)?;
             let a = k.rufen("POST", &format!("mobile/passes/{}/activate?version={}", id, p["version"]), Some(&json!({"date": datum(w)?})))?;
-            k.pass_antwort(a)
+            {
+                let r = k.pass_antwort(a)?;
+                k.bilder_vorladen(id);
+                Ok(r)
+            }
         }
         "change_start" => {
             let id = s(w, "passId")?;
@@ -287,7 +323,11 @@ pub fn bearbeiten(k: &Kontext, befehl: &str, w: &Value) -> Result<Value, String>
             let io = w["inout"].as_bool().unwrap_or(false);
             let a = k.rufen("POST", &format!("mobile/passes/{}/travels/activate?changePass=false&version={}&inboundoutbound={}", id, p["version"], io),
                             Some(&json!({"date": datum(w)?})))?;
-            k.pass_antwort(a)
+            {
+                let r = k.pass_antwort(a)?;
+                k.bilder_vorladen(id);
+                Ok(r)
+            }
         }
         "deactivate_day" => {
             let id = s(w, "passId")?;
@@ -300,7 +340,11 @@ pub fn bearbeiten(k: &Kontext, befehl: &str, w: &Value) -> Result<Value, String>
             let id = s(w, "passId")?;
             let p = k.pass(id)?;
             let a = k.rufen("PATCH", &format!("mobile/passes/{}/inboundoutbound?version={}", id, p["version"]), Some(&json!({"date": datum(w)?})))?;
-            k.pass_antwort(a)
+            {
+                let r = k.pass_antwort(a)?;
+                k.bilder_vorladen(id);
+                Ok(r)
+            }
         }
         "deactivate_inout" => {
             let id = s(w, "passId")?;
