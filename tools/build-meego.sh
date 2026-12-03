@@ -4,14 +4,14 @@
 #   railplanner-engine   HAFAS driver (C, MADDE GCC 4.4.1)
 #   railplanner-pass     mobile pass (Rust, static musl, armel soft-float)
 #
-#   tools/build-meego.sh [RailPlanner.xapk]   (xapk: icon artwork only)
+#   tools/build-meego.sh           (RP_ICON=<.xapk>: original icon, private builds only)
 set -e
 cd "$(dirname "$0")/.."
 ROOT=$(pwd)
 VERSION=$(sed -n 's/^Version: *//p' sailfish/rpm/railplanner.spec | head -1)
-XAPK=${1:-$(ls -t "$HOME"/Downloads/*ail*lanner*.xapk 2>/dev/null | head -1)}
 mkdir -p build/meego
-[ -n "$XAPK" ] && python3 icons/make-icon.py "$XAPK"
+# icon: own artwork; RP_ICON=<your .xapk> only for private builds
+python3 icons/make-icon.py "${RP_ICON:-}"
 
 MADDE=${MADDE:-$HOME/QtSDK/Madde}
 TC=$MADDE/toolchains/arm-2009q3-67-arm-none-linux-gnueabi-x86_64-unknown-linux-gnu/arm-2009q3-67/bin/arm-none-linux-gnueabi

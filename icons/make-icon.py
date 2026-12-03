@@ -8,11 +8,12 @@ R = 39/80 of the size, centred. It is rendered 8x supersampled so every size
 stock icons. Pass a Harmattan icon-l-*.png as 2nd argument to compare the
 80 px mask against the original pixel by pixel.
 
-    make-icon.py <icon.png | .xapk> [icon-l-browser.png]
+    make-icon.py [icon.png | .xapk] [icon-l-browser.png]
 
-The source artwork belongs to Eurail and is not in this repository: it is
-read from the user's own .xapk (its icon.png) at build time. Output goes to
-sailfish/icons/NxN/railplanner.png and meego/icons/.
+Default source: icons/railplanner-512.png (own artwork, icons/artwork.py).
+For a private build with the original Rail Planner icon pass the user's own
+.xapk (its icon.png is Eurail's artwork -- never publish such packages).
+Output goes to sailfish/icons/NxN/railplanner.png and meego/icons/.
 """
 import sys
 from PIL import Image, ImageChops
@@ -33,7 +34,7 @@ def mask(size, ss=8):
 
 def main():
     import io, os, zipfile
-    arg = sys.argv[1]
+    arg = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] else os.path.join(os.path.dirname(os.path.abspath(__file__)), "railplanner-512.png")
     if arg.endswith((".xapk", ".apk")):
         src = Image.open(io.BytesIO(zipfile.ZipFile(arg).read("icon.png"))).convert("RGBA")
     else:

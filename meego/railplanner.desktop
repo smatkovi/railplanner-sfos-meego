@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=RailPlanner
+Name=Offline Rail
 Comment=Offline train connections and Interrail pass (unofficial)
 Exec=/opt/railplanner/bin/railplanner
 Icon=/usr/share/icons/hicolor/80x80/apps/railplanner.png

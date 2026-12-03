@@ -52,7 +52,7 @@ Page {
         Column {
             id: spalte
             width: parent.width
-            PageHeader { title: "RailPlanner"; description: fenster.bereit ? "offline" : "Fahrplan wird geladen …" }
+            PageHeader { title: "Offline Rail"; description: fenster.bereit ? "offline" : "Fahrplan wird geladen …" }
             ValueButton {
                 label: "Von"
                 value: seite.von ? R.ortName(seite.von) : "Bahnhof wählen"

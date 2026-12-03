@@ -49,7 +49,7 @@ Page {
 
     Kopf {
         id: kopf
-        titel: "RailPlanner"
+        titel: "Offline Rail"
         untertitel: fenster.bereit ? "offline" : (fenster.laedt ? "Fahrplan wird geladen …" : "")
         laedt: fenster.laedt
     }

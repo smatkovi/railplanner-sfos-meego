@@ -1,9 +1,11 @@
-# RailPlanner offline for Sailfish OS (and MeeGo Harmattan)
+# Offline Rail – Interrail/Eurail RailPlanner offline for Sailfish OS and MeeGo Harmattan
 
 Unofficial port of the **offline journey planner** and the **Interrail/Eurail
 mobile pass** of the Android app *Interrail/Eurail Rail Planner* to Sailfish
-OS (aarch64). A MeeGo Harmattan (Nokia N9/N950) interface is in progress.
-Not affiliated with Eurail B.V. or HaCon.
+OS (aarch64) and MeeGo Harmattan (Nokia N9/N950).
+**Unofficial**: not affiliated with, endorsed or supported by Eurail B.V. or
+HaCon. "Interrail", "Eurail" and "Rail Planner" are their trademarks; the
+launcher icon is this project's own artwork (`icons/artwork.py`).
 
 ## What it does
 
@@ -11,10 +13,12 @@ Not affiliated with Eurail B.V. or HaCon.
   earlier/later, via, filters as in Rail Planner (direct, max. one change,
   night trains, bikes, no reservation required, pass network only, minimum
   change time), intermediate stops and train facilities. No network needed.
-* **Mobile pass** (Sailfish): add your pass with pass number, last name and
+* **Mobile pass**: add your pass with pass number, last name and
   the code Eurail e-mails you; activate the pass, travel days and home
   country trips (each after a confirmation); show barcode and security
   image, also offline.
+* **My Trip**: add connections to the pass and check in per train; the
+  checked-in trains of the day are shown on the ticket (kept on the phone).
 
 ## How the offline search works
 
@@ -44,12 +48,17 @@ in the official app.
 
 ## Building
 
-* Sailfish: `tools/build-sailfish.sh [RailPlanner.xapk]` (Sailfish SDK with
-  mb2; the `.xapk` only provides the launcher icon artwork, cut to the
-  Harmattan icon shape by `icons/make-icon.py`). Rust toolchain:
-  `tools/toolchain.sh`.
-* Engine alone, e.g. for the N9: `make -C engine CC=...` against the
-  Harmattan sysroot (MADDE GCC 4.4.1).
+* Sailfish: `tools/build-sailfish.sh` (Sailfish SDK with mb2).
+* N9/N950: `tools/build-meego.sh` (MADDE GCC 4.4.1 + Harmattan sysroot for
+  engine and interface, Rust musl for the pass service) → `.deb`.
+* Rust toolchain: `tools/toolchain.sh`. Icons in the Harmattan icon shape:
+  `icons/make-icon.py`; `RP_ICON=<your .xapk>` uses Rail Planner's own icon
+  for private builds — do not publish those.
+
+Install: Sailfish `pkcon install-local railplanner-*.aarch64.rpm`; N9
+`dpkg -i railplanner_*_armel.deb` (developer mode). Then put the Rail
+Planner `.xapk` (arm64 for Sailfish, armeabi-v7a for the N9) into Downloads
+and import it from the app; the file can be deleted afterwards.
 
 Only aarch64 on Sailfish: the 32-bit kernel in Rail Planner is soft-float
 armeabi-v7a, which fits Harmattan but not armv7hl.

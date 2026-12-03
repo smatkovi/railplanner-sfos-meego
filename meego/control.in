@@ -9,6 +9,6 @@ Description: Offline train connections and Interrail/Eurail mobile pass (unoffic
  Offline journey planner for European trains with the HAFAS kernel and
  timetable imported from your own Rail Planner package, and the
  Interrail/Eurail mobile pass. Not affiliated with Eurail B.V. or HaCon.
-Maemo-Display-Name: RailPlanner
+Maemo-Display-Name: Offline Rail
 XB-Maemo-Icon-26:
 @ICON@

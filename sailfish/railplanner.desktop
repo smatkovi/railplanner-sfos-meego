@@ -3,7 +3,7 @@ Type=Application
 X-Nemo-Application-Type=silica-qt5
 Icon=railplanner
 Exec=railplanner
-Name=RailPlanner
+Name=Offline Rail
 Comment=Offline train connections for Europe (unofficial)
 
 # Sandbox: Downloads to read the user's Rail Planner package (.xapk) once;

@@ -11,7 +11,7 @@ CoverBackground {
         Label {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            text: "RailPlanner"
+            text: "Offline Rail"
             color: Theme.secondaryColor
             visible: !c
         }

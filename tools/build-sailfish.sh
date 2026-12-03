@@ -1,18 +1,16 @@
 #!/bin/sh
 # Builds the Sailfish RPM (aarch64) into build/.
 #
-#   tools/build-sailfish.sh [path/to/RailPlanner.xapk]
-#
-# The .xapk only provides the launcher icon artwork (see icons/make-icon.py).
+#   tools/build-sailfish.sh        (RP_ICON=<.xapk>: original icon, private builds only)
 set -e
 cd "$(dirname "$0")/.."
 ROOT=$(pwd)
 SDK=${SFOS_SDK:-/srv/sailfishos/sdks/sfossdk/sdk-chroot}
 TARGET=${SFOS_TARGET:-SailfishOS-5.1.0.11}
-XAPK=${1:-$(ls -t "$HOME"/Downloads/*ail*lanner*.xapk 2>/dev/null | head -1)}
 VERSION=$(sed -n 's/^Version: *//p' sailfish/rpm/railplanner.spec | head -1)
 mkdir -p build
-[ -n "$XAPK" ] && python3 icons/make-icon.py "$XAPK"
+# icon: own artwork; RP_ICON=<your .xapk> only for private builds
+python3 icons/make-icon.py "${RP_ICON:-}"
 sh tools/build-pass.sh aarch64
 make -C engine clean
 ( cd sailfish && rm -rf Makefile* .qmake.stash *.o moc_* railplanner installroot RPMS )

@@ -1,7 +1,7 @@
 Name:       railplanner
 
 Summary:    Offline train connections for Europe with the Rail Planner timetable (unofficial)
-Version:    0.2.0
+Version:    0.2.1
 Release:    1
 License:    GPLv3
 URL:        https://github.com/smatkovi/railplanner-sfos-meego
@@ -50,6 +50,10 @@ desktop-file-install --delete-original \
 /usr/libexec/railplanner
 
 %changelog
+* Thu Dec 03 2026 Sebastian Matkovich <sebastian.matkovich@gmail.com> - 0.2.1-1
+- Own launcher icon and display name "Offline Rail" (no Eurail artwork in
+  the packages; RP_ICON=<xapk> builds the original icon for private use).
+
 * Thu Dec 03 2026 Sebastian Matkovich <sebastian.matkovich@gmail.com> - 0.2.0-1
 - My Trip: add connections to the pass, check in per train (offers to
   activate the travel day), checked-in trains shown on the ticket.
