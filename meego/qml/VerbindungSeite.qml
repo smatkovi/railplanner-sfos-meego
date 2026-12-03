@@ -57,7 +57,8 @@ Page {
                         width: parent.width
                         height: visible ? block.height + 20 : 0
                         Rectangle { anchors.fill: parent; color: "#33fdb924"; visible: mz.pressed }
-                        Rectangle { x: 8; width: 4; anchors { top: block.top; bottom: block.bottom }; color: "#fdb924" }
+                        Rectangle { x: 8; width: 4; anchors { top: block.top; bottom: block.bottom }
+                color: "#fdb924" }
                         Column {
                             id: block
                             x: 24

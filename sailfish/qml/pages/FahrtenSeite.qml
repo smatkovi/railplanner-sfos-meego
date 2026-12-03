@@ -38,7 +38,7 @@ Page {
         return false
     }
     function einchecken(f, leg) {
-        var w = { tripId: f.id, legId: leg.id, on: !leg.checkedIn }
+        var w = { tripId: f.id, legId: leg.id, "on": !leg.checkedIn }
         if (leg.checkedIn || !seite.pass || !seite.pass.start || tagAktiv(leg.date)) {
             aendern.senden("checkin", w)
             return

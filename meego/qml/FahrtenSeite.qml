@@ -26,7 +26,7 @@ Page {
         return false
     }
     function einchecken(f, leg) {
-        var w = { tripId: f.id, legId: leg.id, on: !leg.checkedIn }
+        var w = { tripId: f.id, legId: leg.id, "on": !leg.checkedIn }
         if (leg.checkedIn || !seite.pass || !seite.pass.start || tagAktiv(leg.date)) { aendern.senden("checkin", w); return }
         frage.stellen(R.t("Reisetag aktivieren", fenster.sprache),
                       R.t("Für den ", fenster.sprache) + R.isoNachDatum(leg.date, fenster.sprache) + R.t(" ist noch kein Reisetag aktiviert. Jetzt aktivieren und einchecken?\n\nDer Tag zählt dann als einer deiner Reisetage.", fenster.sprache),

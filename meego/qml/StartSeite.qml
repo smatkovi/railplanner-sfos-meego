@@ -96,7 +96,7 @@ Page {
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: R.t("Verbindungen suchen", fenster.sprache)
-                enabled: !!seite.von && !!seite.nach && fenster.status && fenster.status.data
+                enabled: !!(seite.von && seite.nach && fenster.status && fenster.status.data)
                 onClicked: seite.suchen()
             }
         }
