@@ -400,6 +400,27 @@ static int cmd_recent(const char *json, int add) {
     return 1;
 }
 
+// Settings (language): settings.json in the data folder, {"lang":"en"|"de"}.
+static int cmd_settings(const char *json, int set) {
+    char p[1200]; pathf(p, sizeof p, "settings.json");
+    char lang[8] = "en";
+    FILE *f = fopen(p, "r");
+    if (f) {
+        char buf[256] = ""; size_t n = fread(buf, 1, sizeof buf - 1, f); buf[n] = 0; fclose(f);
+        char *v = jstr(buf, "lang"); if (*v) snprintf(lang, sizeof lang, "%s", v); free(v);
+    }
+    if (set) {
+        char *v = jstr(json, "lang");
+        if (!strcmp(v, "de") || !strcmp(v, "en")) snprintf(lang, sizeof lang, "%s", v);
+        free(v);
+        mkdir(datadir, 0755);
+        f = fopen(p, "w");
+        if (f) { fprintf(f, "{\"lang\":\"%s\"}\n", lang); fclose(f); }
+    }
+    out("{\"lang\":\"%s\"}", lang);
+    return 1;
+}
+
 int main(int argc, char **argv) {
     const char *d = getenv("RP_DATA");
     if (d) snprintf(datadir, sizeof datadir, "%s", d);
@@ -431,6 +452,8 @@ int main(int argc, char **argv) {
         else if (!strcmp(cmd, "import")) good = cmd_import(json);
         else if (!strcmp(cmd, "init")) good = cmd_init();
         else if (!strcmp(cmd, "recent")) good = cmd_recent(json, 0);
+        else if (!strcmp(cmd, "settings")) good = cmd_settings(json, 0);
+        else if (!strcmp(cmd, "set_settings")) good = cmd_settings(json, 1);
         else if (!strcmp(cmd, "remember")) good = cmd_recent(json, 1);
         else if (!strcmp(cmd, "search")) good = cmd_search(json);
         else if (!strcmp(cmd, "route")) good = cmd_route(json);

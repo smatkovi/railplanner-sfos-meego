@@ -30,7 +30,7 @@ Page {
             width: parent.width
             spacing: Theme.paddingLarge
             PageHeader {
-                title: R.isoNachDatum(reise.date)
+                title: R.isoNachDatum(reise.date, fenster.sprache)
                 description: (pass.travellers || []).map(function (t) { return t.first + " " + t.last }).join(", ")
             }
             Rectangle {
@@ -65,7 +65,7 @@ Page {
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeExtraSmall
                 color: Theme.secondaryColor
-                text: "Für diesen Tag ist noch kein Zug eingecheckt (Mein Pass → Meine Fahrten)."
+                text: R.t("Für diesen Tag ist noch kein Zug eingecheckt (Mein Pass → Meine Fahrten).", fenster.sprache)
             }
             Image {
                 visible: seite.sicherheit !== ""

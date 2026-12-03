@@ -2,6 +2,170 @@
 // Helpers shared by the Sailfish (Qt 5) and Harmattan (Qt 4.7) interfaces.
 // Plain ES5, no Qt imports.
 
+// ---- language: German texts are the keys, English is the default
+var EN = {
+"  · Ticket zeigen": "  · show ticket",
+" (bis ": " (until ",
+" (spätestens bis ": " (until ",
+" Dateien übernommen.": " files imported.",
+" Halte ": " stops ",
+" Umstiege": " changes",
+" Zurück zur Suche wischen.": " Swipe back to the search.",
+" Zurück zur Suche.": " Back to the search.",
+" aktivieren?\n\nDer Tag zählt dann als einer deiner Reisetage.": "?\n\nThe day then counts as one of your travel days.",
+" eintragen?\n\n": "?\n\n",
+" genutzt": " used",
+" geschickt.": ".",
+" ist noch kein Reisetag aktiviert. ": " no travel day is activated yet. ",
+" ist noch kein Reisetag aktiviert. Jetzt aktivieren und einchecken?\n\nDer Tag zählt dann als einer deiner Reisetage.": " no travel day is activated yet. Activate it now and check in?\n\nThe day then counts as one of your travel days.",
+" von ": " of ",
+" · antippen zum Einchecken": " · tap to check in",
+" · eingecheckt": " · checked in",
+"(auch der offiziellen) ist er dann erst nach einem Umzug wieder sichtbar.": "(including the official one) it only shows after moving it.",
+".\n\nAb diesem Tag läuft die Gültigkeit des Passes.": ".\n\nThe validity of the pass starts on this day.",
+"Abbrechen": "Cancel",
+"Abfahrt": "Departure",
+"Aktualisieren": "Refresh",
+"Ankunft": "Arrival",
+"Architektur": "Architecture",
+"Bahnhof": "Station",
+"Bahnhof oder Ort": "Station or place",
+"Bahnhof wählen": "Choose station",
+"Bestätigen": "Confirm",
+"Code aus der E-Mail": "Code from the e-mail",
+"Danach": "Afterwards",
+"Danach ist der Pass an dieses Telefon gebunden; in einer anderen App ": "Afterwards the pass is bound to this phone; in another app ",
+"Datei wählen …": "Choose file …",
+"Datum": "Date",
+"Der Pass enthält zwei solche Fahrten (hinaus und zurück); bei einem Flexi-Pass braucht jede einen Reisetag.": "The pass includes two such trips (out and back); on a flexi pass each needs a travel day.",
+"Die .xapk-Fassung „armeabi-v7a“ (z. B. von APKPure) nach MyDocs/Downloads kopieren.": "Copy the .xapk variant “armeabi-v7a” (e.g. from APKPure) to MyDocs/Downloads.",
+"Die Verbindungssuche rechnet mit der HAFAS-Engine und dem Fahrplan ": "The journey planner runs the HAFAS engine and the timetable ",
+"Die Verbindungssuche rechnet mit der HAFAS-Engine und dem Fahrplan aus der Android-App ": "The journey planner runs the HAFAS engine and the timetable of the Android app ",
+"Diese Fahrt aus „Meine Fahrten“ entfernen?": "Remove this trip from “My trips”?",
+"Dieses Telefon braucht die Fassung „": "This phone needs the variant “",
+"“.": "”.",
+"Entfernen": "Remove",
+"Entpacke …": "Unpacking …",
+"Erledigt.": "Done.",
+"Erster Gültigkeitstag: ": "First day of validity: ",
+"Erster Gültigkeitstag: %D.\n\nAb diesem Tag läuft die Gültigkeit des Passes.": "First day of validity: %D.\n\nThe validity of the pass starts on this day.",
+"Eurail hat einen Code an ": "Eurail sent a code to ",
+"Fahrplan": "Timetable",
+"Fahrplan importieren": "Import timetable",
+"Fahrplan wird geladen …": "Loading timetable …",
+"Fahrradmitnahme": "Bicycles",
+"Fahrt aus dem oder ins Heimatland am ": "Trip out of or into your home country on ",
+"Fahrt aus dem oder ins Heimatland am %D eintragen?\n\nDer Pass enthält zwei solche Fahrten; bei einem Flexi-Pass braucht jede einen Reisetag.": "Add a trip out of or into your home country on %D?\n\nThe pass includes two such trips; on a flexi pass each needs a travel day.",
+"Fahrt entfernen": "Remove trip",
+"Filter": "Filters",
+"Früher": "Earlier",
+"Fußweg nach ": "Walk to ",
+"Für den ": "For ",
+"Für diesen Tag ist noch kein Zug eingecheckt (Mein Pass → Meine Fahrten).": "No train checked in for this day yet (My pass → My trips).",
+"Für diesen Tag ist noch kein Zug eingecheckt (Mein Pass → Menü → Meine Fahrten).": "No train checked in for this day yet (My pass → menu → My trips).",
+"Gefunden": "Found",
+"Gültig": "Valid",
+"HAFAS-Engine": "HAFAS engine",
+"Heimatland-Fahrt": "Home country trip",
+"Heimatland-Fahrt eintragen …": "Add home country trip …",
+"Heimatland-Fahrt …": "Home country trip …",
+"Heimatland-Fahrten": "Home country trips",
+"Höchstens ein Umstieg": "At most one change",
+"Im Download-Ordner liegt kein Rail-Planner-Paket. Oben ziehen: „Datei wählen …“.": "No Rail Planner package in Downloads. Pull down: “Choose file …”.",
+"In einer Verbindung oben ziehen: „Zu meinen Fahrten“": "In a connection pull down: “Add to my trips”",
+"Inoffiziell, nicht von Eurail B.V. oder HaCon. Engine und Fahrplan stammen aus ": "Unofficial, not by Eurail B.V. or HaCon. Engine and timetable come from ",
+"Inoffiziell, nicht von Eurail B.V. oder HaCon. Engine und Fahrplan stammen aus deiner eigenen Kopie der Android-App.": "Unofficial, not by Eurail B.V. or HaCon. Engine and timetable come from your own copy of the Android app.",
+"Jetzt aktivieren und einchecken?\n\nDer Tag zählt dann als einer deiner Reisetage.": "Activate it now and check in?\n\nThe day then counts as one of your travel days.",
+"Kein Rail-Planner-Paket gefunden. Nach dem Kopieren oben rechts aktualisieren.": "No Rail Planner package found. After copying, refresh at the top right.",
+"Keine Verbindung gefunden.": "No connection found.",
+"Kopie der App übernommen (etwa 130 MB).": "copy of the app (about 130 MB).",
+"Lade die App als .xapk (z. B. von APKPure) in den Download-Ordner. ": "Download the app as .xapk (e.g. from APKPure) into the Downloads folder. ",
+"Lange drücken zum Entfernen": "Press and hold to remove",
+"Mein Pass": "My pass",
+"Meine Fahrten": "My trips",
+"Nach": "To",
+"Nachname (wie im Pass)": "Last name (as on the pass)",
+"Neu importieren": "Import again",
+"Neu suchen": "Search again",
+"Nichts gefunden.": "Nothing found.",
+"Noch kein Pass auf diesem Telefon": "No pass on this phone yet",
+"Noch keine Fahrten": "No trips yet",
+"Nur Direktverbindungen": "Direct connections only",
+"Nur Nachtzüge": "Night trains only",
+"Nur im Pass-Netz": "Pass network only",
+"Oben ziehen: „Pass hinzufügen“": "Pull down: “Add pass”",
+"Offline – gespeicherter Stand (": "Offline – saved state (",
+"Ohne Reservierungspflicht": "No reservation required",
+"Ordner": "Folder",
+"Pass aktivieren": "Activate pass",
+"Pass aktivieren …": "Activate pass …",
+"Pass hinzufügen": "Add pass",
+"Pass hinzugefügt.": "Pass added.",
+"Passnummer": "Pass number",
+"Passnummer und Nachname stehen in der Bestätigungsmail deines Kaufs. ": "Pass number and last name are in the confirmation e-mail of your purchase. ",
+"Passnummer und Nachname stehen in der Bestätigungsmail deines Kaufs. Danach ist der Pass an ": "Pass number and last name are in the confirmation e-mail of your purchase. Afterwards the pass is bound to ",
+"Planmäßiger Fahrplan ohne Echtzeit. Zug antippen: Zwischenhalte und Ausstattung.": "Scheduled timetable without real time. Tap a train: stops and facilities.",
+"Rail-Planner-Paket": "Rail Planner package",
+"Reisende": "Travellers",
+"Reisetag": "Travel day",
+"Reisetag ": "Activate travel day ",
+"Reisetag %D aktivieren?\n\nDer Tag zählt dann als einer deiner Reisetage.": "Activate travel day %D?\n\nThe day then counts as one of your travel days.",
+"Reisetag aktivieren": "Activate travel day",
+"Reisetag aktivieren …": "Activate travel day …",
+"Reisetage": "Travel days",
+"Später": "Later",
+"Status": "Status",
+"Tauschen": "Swap",
+"Uhrzeit": "Time",
+"Umstieg": "Change",
+"Umstiegszeit mindestens": "Minimum change time",
+"Unlesbare Antwort des Dienstes": "Unreadable answer of the service",
+"Verbindungen suchen": "Search connections",
+"Version ": "Version ",
+"Von": "From",
+"Von und Nach tauschen": "Swap from and to",
+"Weiter": "Next",
+"Zeit gilt für": "Time is for",
+"Zu meinen Fahrten": "Add to my trips",
+"Zu meinen Fahrten (Pass)": "Add to my trips (pass)",
+"Zu „Meine Fahrten“ hinzugefügt.": "Added to “My trips”.",
+"Zuletzt": "Recent",
+"\nNoch kein Pass auf diesem Telefon.\n\nMenü → „Pass hinzufügen“.": "\nNo pass on this phone yet.\n\nMenu → “Add pass”.",
+"\nNoch keine Fahrten. In einer Verbindung unten „Zu meinen Fahrten“ tippen.\n\nGedrückt halten entfernt eine Fahrt.": "\nNo trips yet. In a connection tap “Add to my trips” at the bottom.\n\nPress and hold to remove a trip.",
+"aktiviere Reisetag …": "activating travel day …",
+"aus der Android-App „Interrail/Eurail Rail Planner“. Beides ist nicht ": "of the Android app “Interrail/Eurail Rail Planner”. Neither is ",
+"aus einer neueren Rail-Planner-Fassung": "from a newer Rail Planner version",
+"deine E-Mail-Adresse": "your e-mail address",
+"deiner eigenen Kopie der Android-App Rail Planner; für einen neuen Fahrplan ": "your own copy of the Android app Rail Planner; for a new timetable ",
+"dieses Telefon gebunden; anderswo (auch in der offiziellen App) erst nach einem Umzug wieder.": "this phone; elsewhere (including the official app) only after moving it.",
+"eine neuere Fassung der App importieren.": "import a newer version of the app.",
+"in diesem Paket enthalten, sondern wird einmalig aus deiner eigenen ": "included in this package; both are imported once from your own ",
+"lädt …": "loading …",
+"noch nicht aktiviert": "not activated yet",
+"suche …": "searching …",
+"verbinde …": "connecting …",
+"Über": "Via",
+"Über (gedrückt halten: entfernen)": "Via (press and hold: remove)",
+"übernommen (etwa 130 MB).": "(about 130 MB).",
+"„Interrail/Eurail Rail Planner“. Beides wird einmalig aus deiner eigenen Kopie der App ": "“Interrail/Eurail Rail Planner”. Both are imported once from your own copy of the app ",
+"direkt": "direct",
+"offline": "offline",
+"normal": "default",
+"frei": "free",
+"Ja": "Yes",
+"OK": "OK",
+"× um": "× change",
+"Fahrplan wird geladen": "Loading timetable",
+"Sprache": "Language",
+"Einstellungen": "Settings",
+"Deutsch": "Deutsch",
+"English": "English",
+"Halte": "stops",
+"Umstiege ": "changes "
+}
+
+function t(s, l) { return l === "de" ? s : (EN.hasOwnProperty(s) ? EN[s] : s) }
+
 function zwei(n) { return (n < 10 ? "0" : "") + n }
 
 // The kernel's station names are upper case with the country in brackets:
@@ -57,27 +221,41 @@ function zugName(t) {
     var m = s.match(/^([A-Za-z]+)\s*(\d+)$/)
     return m ? m[1] + " " + m[2] : s
 }
-function datumText(d) { // [Tag, Monat, Jahr]
+var TAGE = { de: ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"], en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] }
+var MONATE = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+function tmd(d, m, y, l) { return l === "de" ? d + "." + m + "." + y : d + " " + MONATE[m - 1] + " " + y }
+function datumText(d, l) { // [day, month, year]
     if (!d) return ""
-    var tage = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"]
     var x = new Date(d[2], d[1] - 1, d[0])
-    return tage[x.getDay()] + ", " + d[0] + "." + d[1] + "." + d[2]
+    return TAGE[l === "de" ? "de" : "en"][x.getDay()] + ", " + tmd(d[0], d[1], d[2], l)
 }
 function datumKern(dt) { // JS Date -> "ddMMyyyy"
     return zwei(dt.getDate()) + zwei(dt.getMonth() + 1) + dt.getFullYear()
 }
 function zeitKern(dt) { return zwei(dt.getHours()) + zwei(dt.getMinutes()) }
-function datumKurz(dt) {
-    var tage = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"]
-    return tage[dt.getDay()] + " " + dt.getDate() + "." + (dt.getMonth() + 1) + "." + dt.getFullYear()
+function datumKurz(dt, l) {
+    return TAGE[l === "de" ? "de" : "en"][dt.getDay()] + " " + tmd(dt.getDate(), dt.getMonth() + 1, dt.getFullYear(), l)
 }
-function isoNachDatum(s) { // "2026-12-12" -> "12.12.2026"
+function isoNachDatum(s, l) { // "2026-12-12" -> "12.12.2026" / "12 Dec 2026"
     var m = String(s || "").match(/^(\d+)-(\d+)-(\d+)$/)
-    return m ? parseInt(m[3], 10) + "." + parseInt(m[2], 10) + "." + m[1] : s
+    return m ? tmd(parseInt(m[3], 10), parseInt(m[2], 10), m[1], l) : s
 }
 
-function fehlerText(t) {
+function fehlerText(t, l) {
     var s = String(t || "")
+    if (l !== "de") {
+        var en = {
+            "date outside the timetable period": "The date is outside the timetable.",
+            "no timetable imported": "No timetable imported yet.",
+            "cannot load libhafas.so": "The HAFAS engine cannot be loaded.",
+            "the HAFAS kernel did not accept the timetable": "The HAFAS engine rejected the timetable.",
+            "from, to and date are required": "From, to and date are missing."
+        }
+        if (en[s]) return en[s]
+        var v = s.match(/^this package is the (\S+) variant; this phone needs (\S+)$/)
+        if (v) return "This is the " + v[1] + " variant of the app; this phone needs " + v[2] + "."
+        return s === "" ? "Unknown error" : s
+    }
     var tab = {
         "date outside the timetable period": "Das Datum liegt außerhalb des Fahrplans.",
         "no timetable imported": "Noch kein Fahrplan importiert.",

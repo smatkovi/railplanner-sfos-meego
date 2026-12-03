@@ -8,8 +8,8 @@ Page {
     tools: ToolBarLayout {
         ToolIcon { iconId: "toolbar-back"; onClicked: pageStack.pop() }
         ToolButtonRow {
-            ToolButton { text: "Früher"; enabled: !suche.laeuft && seite.verbindungen.length > 0; onClicked: suche.senden("earlier", {}) }
-            ToolButton { text: "Später"; enabled: !suche.laeuft && seite.verbindungen.length > 0; onClicked: suche.senden("later", {}) }
+            ToolButton { text: R.t("Früher", fenster.sprache); enabled: !suche.laeuft && seite.verbindungen.length > 0; onClicked: suche.senden("earlier", {}) }
+            ToolButton { text: R.t("Später", fenster.sprache); enabled: !suche.laeuft && seite.verbindungen.length > 0; onClicked: suche.senden("later", {}) }
         }
     }
     property variant anfrage
@@ -23,14 +23,14 @@ Page {
         id: suche
         onFertig: {
             seite.verbindungen = daten.connections
-            seite.fehler = daten.connections.length === 0 ? "Keine Verbindung gefunden." : ""
+            seite.fehler = daten.connections.length === 0 ? R.t("Keine Verbindung gefunden.", fenster.sprache) : ""
         }
-        onFehler: seite.fehler = R.fehlerText(text)
+        onFehler: seite.fehler = R.fehlerText(text, fenster.sprache)
     }
     Kopf {
         id: kopf
         titel: R.ortName(seite.von) + " → " + R.ortName(seite.nach)
-        untertitel: seite.verbindungen.length > 0 ? R.datumText(seite.verbindungen[0].date) : (suche.laeuft ? "suche …" : "")
+        untertitel: seite.verbindungen.length > 0 ? R.datumText(seite.verbindungen[0].date, fenster.sprache) : (suche.laeuft ? R.t("suche …", fenster.sprache) : "")
         laedt: suche.laeuft
     }
     ListView {
@@ -60,7 +60,7 @@ Page {
                     }
                     Label {
                         anchors { right: parent.right; verticalCenter: zeiten.verticalCenter }
-                        text: R.dauer(R.gesamt(zeile.c)) + "  " + (R.umstiege(zeile.c) === 0 ? "direkt" : R.umstiege(zeile.c) + "× um")
+                        text: R.dauer(R.gesamt(zeile.c)) + "  " + (R.umstiege(zeile.c) === 0 ? R.t("direkt", fenster.sprache) : R.umstiege(zeile.c) + R.t("× um", fenster.sprache))
                         font.pixelSize: 20
                         color: "#8c8c8c"
                     }

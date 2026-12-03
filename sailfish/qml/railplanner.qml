@@ -17,9 +17,21 @@ ApplicationWindow {
     property bool bereit: false        // kernel loaded
     property string kernVersion: ""
     property var letzte: null          // last viewed connection, for the cover
+    property string sprache: "en"      // interface language, "en" (default) or "de"
+
+    function spracheSetzen(l) {
+        sprache = l
+        einst.senden("set_settings", { lang: l })
+        passSprache.senden("lang", { lang: l })
+    }
+    Anfrage {
+        id: einst
+        onFertig: { fenster.sprache = daten.lang; passSprache.senden("lang", { lang: daten.lang }) }
+    }
+    Anfrage { id: passSprache; ziel: Pass }
 
     function statusHolen() { st.senden("status", {}) }
-    Component.onCompleted: statusHolen()
+    Component.onCompleted: { einst.senden("settings", {}); statusHolen() }
     Anfrage {
         id: st
         onFertig: {
@@ -35,7 +47,7 @@ ApplicationWindow {
     Anfrage {
         id: laden
         onFertig: { fenster.bereit = true; fenster.kernVersion = daten.version || "" }
-        onFehler: fenster.meldung(R.fehlerText(text))
+        onFehler: fenster.meldung(R.fehlerText(text, fenster.sprache))
     }
     function meldung(text) { notiz.text = text; notiz.show() }
     Notice { id: notiz; duration: Notice.Long }

@@ -20,16 +20,16 @@ Page {
     Anfrage {
         id: imp
         onFertig: {
-            seite.erfolg = daten.files + " Dateien übernommen."
+            seite.erfolg = daten.files + R.t(" Dateien übernommen.", fenster.sprache)
             fenster.bereit = false
             fenster.statusHolen()
         }
-        onFehler: seite.fehler = R.fehlerText(text)
+        onFehler: seite.fehler = R.fehlerText(text, fenster.sprache)
     }
     Component {
         id: waehler
         FilePickerPage {
-            title: "Rail-Planner-Paket"
+            title: R.t("Rail-Planner-Paket", fenster.sprache)
             nameFilters: ["*.xapk", "*.apk"]
             onSelectedContentPropertiesChanged: seite.holen(selectedContentProperties.filePath)
         }
@@ -39,23 +39,23 @@ Page {
         anchors.fill: parent
         contentHeight: spalte.height + Theme.paddingLarge
         PullDownMenu {
-            MenuItem { text: "Datei wählen …"; onClicked: pageStack.push(waehler) }
-            MenuItem { text: "Neu suchen"; onClicked: fenster.statusHolen() }
+            MenuItem { text: R.t("Datei wählen …", fenster.sprache); onClicked: pageStack.push(waehler) }
+            MenuItem { text: R.t("Neu suchen", fenster.sprache); onClicked: fenster.statusHolen() }
         }
         Column {
             id: spalte
             width: parent.width
             spacing: Theme.paddingMedium
-            PageHeader { title: "Fahrplan importieren" }
+            PageHeader { title: R.t("Fahrplan importieren", fenster.sprache) }
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
                 wrapMode: Text.Wrap
                 color: Theme.highlightColor
-                text: "Die Verbindungssuche rechnet mit der HAFAS-Engine und dem Fahrplan "
-                      + "aus der Android-App „Interrail/Eurail Rail Planner“. Beides ist nicht "
-                      + "in diesem Paket enthalten, sondern wird einmalig aus deiner eigenen "
-                      + "Kopie der App übernommen (etwa 130 MB)."
+                text: R.t("Die Verbindungssuche rechnet mit der HAFAS-Engine und dem Fahrplan ", fenster.sprache)
+                      + R.t("aus der Android-App „Interrail/Eurail Rail Planner“. Beides ist nicht ", fenster.sprache)
+                      + R.t("in diesem Paket enthalten, sondern wird einmalig aus deiner eigenen ", fenster.sprache)
+                      + R.t("Kopie der App übernommen (etwa 130 MB).", fenster.sprache)
             }
             Label {
                 x: Theme.horizontalPageMargin
@@ -63,11 +63,11 @@ Page {
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeSmall
                 color: Theme.secondaryHighlightColor
-                text: "Lade die App als .xapk (z. B. von APKPure) in den Download-Ordner. "
-                      + "Dieses Telefon braucht die Fassung „"
-                      + (fenster.status ? fenster.status.abi : "") + "“."
+                text: R.t("Lade die App als .xapk (z. B. von APKPure) in den Download-Ordner. ", fenster.sprache)
+                      + R.t("Dieses Telefon braucht die Fassung „", fenster.sprache)
+                      + (fenster.status ? fenster.status.abi : "") + R.t("“.", fenster.sprache)
             }
-            SectionHeader { text: "Gefunden"; visible: liste.count > 0 }
+            SectionHeader { text: R.t("Gefunden", fenster.sprache); visible: liste.count > 0 }
             Repeater {
                 id: liste
                 model: fenster.status ? fenster.status.candidates : []
@@ -101,7 +101,7 @@ Page {
                 visible: liste.count === 0
                 wrapMode: Text.Wrap
                 color: Theme.secondaryColor
-                text: "Im Download-Ordner liegt kein Rail-Planner-Paket. Oben ziehen: „Datei wählen …“."
+                text: R.t("Im Download-Ordner liegt kein Rail-Planner-Paket. Oben ziehen: „Datei wählen …“.", fenster.sprache)
             }
             BusyIndicator {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -114,7 +114,7 @@ Page {
                 width: parent.width - 2 * x
                 visible: imp.laeuft
                 horizontalAlignment: Text.AlignHCenter
-                text: "Entpacke …"
+                text: R.t("Entpacke …", fenster.sprache)
                 color: Theme.secondaryHighlightColor
             }
             Label {
@@ -130,7 +130,7 @@ Page {
                 width: parent.width - 2 * x
                 wrapMode: Text.Wrap
                 visible: seite.erfolg !== ""
-                text: seite.erfolg + " Zurück zur Suche wischen."
+                text: seite.erfolg + R.t(" Zurück zur Suche wischen.", fenster.sprache)
                 color: Theme.highlightColor
             }
         }

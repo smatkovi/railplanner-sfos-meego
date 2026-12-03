@@ -20,6 +20,10 @@ launcher icon is this project's own artwork (`icons/artwork.py`).
 * **My Trip**: add connections to the pass and check in per train; the
   checked-in trains of the day are shown on the ticket (kept on the phone).
 
+English by default; German can be chosen in the settings (also for dates
+and the messages of the pass service). Texts are translated through one
+table in `meego/qml/rp.js`, shared by both interfaces.
+
 ## How the offline search works
 
 Rail Planner plans offline with HaCon's HAFAS kernel (`libhafas.so`, an

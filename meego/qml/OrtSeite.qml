@@ -6,7 +6,7 @@ import "rp.js" as R
 Page {
     id: seite
     tools: Zurueck { }
-    property string titel: "Bahnhof"
+    property string titel: R.t("Bahnhof", fenster.sprache)
     property variant ergebnisse: []
     property variant zuletzt: []
     property string fehler: ""
@@ -22,8 +22,8 @@ Page {
     Anfrage { id: merken }
     Anfrage {
         id: suche
-        onFertig: { seite.ergebnisse = daten.stations; seite.fehler = daten.stations.length === 0 ? "Nichts gefunden." : "" }
-        onFehler: seite.fehler = R.fehlerText(text)
+        onFertig: { seite.ergebnisse = daten.stations; seite.fehler = daten.stations.length === 0 ? R.t("Nichts gefunden.", fenster.sprache) : "" }
+        onFehler: seite.fehler = R.fehlerText(text, fenster.sprache)
     }
     Timer {
         id: warte
@@ -37,7 +37,7 @@ Page {
     TextField {
         id: feld
         anchors { top: kopf.bottom; topMargin: 12; left: parent.left; leftMargin: 16; right: parent.right; rightMargin: 16 }
-        placeholderText: "Bahnhof oder Ort"
+        placeholderText: R.t("Bahnhof oder Ort", fenster.sprache)
         inputMethodHints: Qt.ImhNoPredictiveText
         onTextChanged: warte.restart()
         Keys.onReturnPressed: if (seite.ergebnisse.length > 0) seite.nehmen(seite.ergebnisse[0])
@@ -51,7 +51,7 @@ Page {
             x: 16
             visible: feld.text.length < 2 && seite.zuletzt.length > 0
             height: visible ? 40 : 0
-            text: "Zuletzt"
+            text: R.t("Zuletzt", fenster.sprache)
             color: "#fdb924"
             font.pixelSize: 20
         }

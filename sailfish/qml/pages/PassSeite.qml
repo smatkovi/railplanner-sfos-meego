@@ -24,7 +24,7 @@ Page {
         id: neu
         ziel: Pass
         onFertig: { seite.passes = daten.passes; seite.fehler = "" }
-        onFehler: seite.fehler = "Offline – gespeicherter Stand (" + text + ")"
+        onFehler: seite.fehler = R.t("Offline – gespeicherter Stand (", fenster.sprache) + text + ")"
     }
     Anfrage {
         id: aendern
@@ -33,7 +33,7 @@ Page {
             var l = seite.passes.slice(0)
             for (var i = 0; i < l.length; ++i) if (l[i].id === daten.id) l[i] = daten
             seite.passes = l
-            fenster.meldung("Erledigt.")
+            fenster.meldung(R.t("Erledigt.", fenster.sprache))
         }
         onFehler: fenster.meldung(text)
     }
@@ -58,7 +58,7 @@ Page {
         model: seite.passes
         header: Column {
             width: liste.width
-            PageHeader { title: "Mein Pass"; description: neu.laeuft || aendern.laeuft ? "verbinde …" : "" }
+            PageHeader { title: R.t("Mein Pass", fenster.sprache); description: neu.laeuft || aendern.laeuft ? R.t("verbinde …", fenster.sprache) : "" }
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
@@ -72,15 +72,15 @@ Page {
         PullDownMenu {
             busy: neu.laeuft || aendern.laeuft
             MenuItem {
-                text: "Pass hinzufügen"
+                text: R.t("Pass hinzufügen", fenster.sprache)
                 onClicked: {
                     var p = pageStack.push(Qt.resolvedUrl("PassHinzufuegenSeite.qml"))
                     p.hinzugefuegt.connect(function (l) { seite.passes = seite.passes.concat(l) })
                 }
             }
-            MenuItem { text: "Aktualisieren"; visible: seite.passes.length > 0; onClicked: seite.neuLaden() }
+            MenuItem { text: R.t("Aktualisieren", fenster.sprache); visible: seite.passes.length > 0; onClicked: seite.neuLaden() }
             MenuItem {
-                text: "Meine Fahrten"
+                text: R.t("Meine Fahrten", fenster.sprache)
                 visible: seite.passes.length > 0
                 onClicked: pageStack.push(Qt.resolvedUrl("FahrtenSeite.qml"), { pass: seite.passes[0] })
             }
@@ -91,39 +91,39 @@ Page {
             property var p: modelData
             property bool aktiviert: !!p.start
             SectionHeader { text: p.name || "Interrail Pass" }
-            DetailItem { label: "Passnummer"; value: p.passNumber || "" }
+            DetailItem { label: R.t("Passnummer", fenster.sprache); value: p.passNumber || "" }
             DetailItem {
-                label: "Reisende"
+                label: R.t("Reisende", fenster.sprache)
                 value: (p.travellers || []).map(function (t) { return t.first + " " + t.last }).join(", ")
             }
-            DetailItem { label: "Status"; value: String(p.state || "") }
+            DetailItem { label: R.t("Status", fenster.sprache); value: String(p.state || "") }
             DetailItem {
-                label: "Gültig"
-                value: karte.aktiviert ? R.isoNachDatum(p.start) + " – " + R.isoNachDatum(p.end)
-                                       : "noch nicht aktiviert" + (p.expiry ? " (spätestens bis " + R.isoNachDatum(p.expiry) + ")" : "")
+                label: R.t("Gültig", fenster.sprache)
+                value: karte.aktiviert ? R.isoNachDatum(p.start, fenster.sprache) + " – " + R.isoNachDatum(p.end, fenster.sprache)
+                                       : R.t("noch nicht aktiviert", fenster.sprache) + (p.expiry ? R.t(" (spätestens bis ", fenster.sprache) + R.isoNachDatum(p.expiry, fenster.sprache) + ")" : "")
             }
             DetailItem {
                 visible: seite.anzahl(p.amount) !== ""
-                label: "Reisetage"
-                value: (p.travels || []).length + " von " + seite.anzahl(p.amount) + " genutzt"
+                label: R.t("Reisetage", fenster.sprache)
+                value: (p.travels || []).length + R.t(" von ", fenster.sprache) + seite.anzahl(p.amount) + R.t(" genutzt", fenster.sprache)
             }
             Button {
                 visible: !karte.aktiviert
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: "Pass aktivieren …"
+                text: R.t("Pass aktivieren …", fenster.sprache)
                 onClicked: seite.datumWaehlen(function (tag) {
-                    seite.bestaetigen("Pass aktivieren",
-                        "Erster Gültigkeitstag: " + R.isoNachDatum(tag) + ".\n\nAb diesem Tag läuft die Gültigkeit des Passes.",
+                    seite.bestaetigen(R.t("Pass aktivieren", fenster.sprache),
+                        R.t("Erster Gültigkeitstag: ", fenster.sprache) + R.isoNachDatum(tag, fenster.sprache) + R.t(".\n\nAb diesem Tag läuft die Gültigkeit des Passes.", fenster.sprache),
                         "activate_pass", { passId: p.id, date: tag })
                 })
             }
             Button {
                 visible: karte.aktiviert
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: "Reisetag aktivieren …"
+                text: R.t("Reisetag aktivieren …", fenster.sprache)
                 onClicked: seite.datumWaehlen(function (tag) {
-                    seite.bestaetigen("Reisetag aktivieren",
-                        "Reisetag " + R.isoNachDatum(tag) + " aktivieren?\n\nDer Tag zählt dann als einer deiner Reisetage.",
+                    seite.bestaetigen(R.t("Reisetag aktivieren", fenster.sprache),
+                        R.t("Reisetag ", fenster.sprache) + R.isoNachDatum(tag, fenster.sprache) + R.t(" aktivieren?\n\nDer Tag zählt dann als einer deiner Reisetage.", fenster.sprache),
                         "activate_day", { passId: p.id, date: tag, inout: false })
                 })
             }
@@ -136,28 +136,28 @@ Page {
                     Label {
                         x: Theme.horizontalPageMargin
                         anchors.verticalCenter: parent.verticalCenter
-                        text: R.isoNachDatum(modelData.date) + (modelData.ticket ? "  · Ticket zeigen" : "")
+                        text: R.isoNachDatum(modelData.date, fenster.sprache) + (modelData.ticket ? R.t("  · Ticket zeigen", fenster.sprache) : "")
                         color: highlighted ? Theme.highlightColor : Theme.primaryColor
                     }
                 }
             }
-            SectionHeader { text: "Heimatland-Fahrten"; visible: karte.aktiviert }
+            SectionHeader { text: R.t("Heimatland-Fahrten", fenster.sprache); visible: karte.aktiviert }
             Repeater {
                 model: karte.p.inout || []
                 Label {
                     x: Theme.horizontalPageMargin
-                    text: modelData.date ? R.isoNachDatum(modelData.date) : "frei"
+                    text: modelData.date ? R.isoNachDatum(modelData.date, fenster.sprache) : R.t("frei", fenster.sprache)
                     color: Theme.secondaryHighlightColor
                 }
             }
             Button {
                 visible: karte.aktiviert
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: "Heimatland-Fahrt eintragen …"
+                text: R.t("Heimatland-Fahrt eintragen …", fenster.sprache)
                 onClicked: seite.datumWaehlen(function (tag) {
-                    seite.bestaetigen("Heimatland-Fahrt",
-                        "Fahrt aus dem oder ins Heimatland am " + R.isoNachDatum(tag) + " eintragen?\n\n"
-                        + "Der Pass enthält zwei solche Fahrten (hinaus und zurück); bei einem Flexi-Pass braucht jede einen Reisetag.",
+                    seite.bestaetigen(R.t("Heimatland-Fahrt", fenster.sprache),
+                        R.t("Fahrt aus dem oder ins Heimatland am ", fenster.sprache) + R.isoNachDatum(tag, fenster.sprache) + R.t(" eintragen?\n\n", fenster.sprache)
+                        + R.t("Der Pass enthält zwei solche Fahrten (hinaus und zurück); bei einem Flexi-Pass braucht jede einen Reisetag.", fenster.sprache),
                         "activate_inout", { passId: p.id, date: tag })
                 })
             }
@@ -165,8 +165,8 @@ Page {
         }
         ViewPlaceholder {
             enabled: seite.passes.length === 0 && !st.laeuft
-            text: "Noch kein Pass auf diesem Telefon"
-            hintText: "Oben ziehen: „Pass hinzufügen“"
+            text: R.t("Noch kein Pass auf diesem Telefon", fenster.sprache)
+            hintText: R.t("Oben ziehen: „Pass hinzufügen“", fenster.sprache)
         }
         VerticalScrollDecorator { }
     }

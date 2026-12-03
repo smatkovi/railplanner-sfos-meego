@@ -28,12 +28,12 @@ Page {
                 for (var j = 0; j < daten.passes.length; ++j) l.push(daten.passes[j])
                 seite.liste.passes = l
             }
-            fenster.meldung("Pass hinzugefügt.")
+            fenster.meldung(R.t("Pass hinzugefügt.", fenster.sprache))
             pageStack.pop()
         }
         onFehler: seite.fehler = text
     }
-    Kopf { id: kopf; titel: "Pass hinzufügen"; laedt: holen.laeuft }
+    Kopf { id: kopf; titel: R.t("Pass hinzufügen", fenster.sprache); laedt: holen.laeuft }
     Flickable {
         anchors { top: kopf.bottom; left: parent.left; right: parent.right; bottom: parent.bottom }
         contentHeight: spalte.height + 300
@@ -49,24 +49,24 @@ Page {
                 wrapMode: Text.WordWrap
                 font.pixelSize: 20
                 color: "#fdb924"
-                text: "Passnummer und Nachname stehen in der Bestätigungsmail deines Kaufs. Danach ist der Pass an "
-                      + "dieses Telefon gebunden; anderswo (auch in der offiziellen App) erst nach einem Umzug wieder."
+                text: R.t("Passnummer und Nachname stehen in der Bestätigungsmail deines Kaufs. Danach ist der Pass an ", fenster.sprache)
+                      + R.t("dieses Telefon gebunden; anderswo (auch in der offiziellen App) erst nach einem Umzug wieder.", fenster.sprache)
             }
-            TextField { id: nummer; width: parent.width; placeholderText: "Passnummer"; readOnly: seite.brauchtCode
+            TextField { id: nummer; width: parent.width; placeholderText: R.t("Passnummer", fenster.sprache); readOnly: seite.brauchtCode
                         inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhPreferUppercase }
-            TextField { id: name; width: parent.width; placeholderText: "Nachname (wie im Pass)"; readOnly: seite.brauchtCode
+            TextField { id: name; width: parent.width; placeholderText: R.t("Nachname (wie im Pass)", fenster.sprache); readOnly: seite.brauchtCode
                         inputMethodHints: Qt.ImhNoPredictiveText }
             Label {
                 width: parent.width
                 visible: seite.brauchtCode
                 wrapMode: Text.WordWrap
-                text: "Eurail hat einen Code an " + (seite.email || "deine E-Mail-Adresse") + " geschickt."
+                text: R.t("Eurail hat einen Code an ", fenster.sprache) + (seite.email || R.t("deine E-Mail-Adresse", fenster.sprache)) + R.t(" geschickt.", fenster.sprache)
             }
-            TextField { id: code; width: parent.width; visible: seite.brauchtCode; placeholderText: "Code aus der E-Mail"
+            TextField { id: code; width: parent.width; visible: seite.brauchtCode; placeholderText: R.t("Code aus der E-Mail", fenster.sprache)
                         inputMethodHints: Qt.ImhDigitsOnly | Qt.ImhNoPredictiveText }
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: seite.brauchtCode ? "Bestätigen" : "Weiter"
+                text: seite.brauchtCode ? R.t("Bestätigen", fenster.sprache) : R.t("Weiter", fenster.sprache)
                 enabled: !holen.laeuft && nummer.text.length > 3 && name.text.length > 0 && (!seite.brauchtCode || code.text.length > 0)
                 onClicked: seite.senden()
             }

@@ -99,7 +99,7 @@ impl Konto {
             })) {
                 Ok(_) => {}
                 Err(e) if e.starts_with("UsernameExistsException") => {}
-                Err(e) => return Err(format!("Gast-Anmeldung fehlgeschlagen: {}", e)),
+                Err(e) => return Err(format!("{}: {}", crate::sprache::t("Gast-Anmeldung fehlgeschlagen", "Guest login failed"), e)),
             }
             let mut z = self.zustand.lock().unwrap();
             z["signedUp"] = json!(true);

@@ -42,46 +42,46 @@ Page {
         anchors.fill: parent
         contentHeight: spalte.height + Theme.paddingLarge
         PullDownMenu {
-            MenuItem { text: "Fahrplan"; onClicked: pageStack.push(Qt.resolvedUrl("InfoSeite.qml")) }
-            MenuItem { text: "Mein Pass"; onClicked: pageStack.push(Qt.resolvedUrl("PassSeite.qml")) }
+            MenuItem { text: R.t("Einstellungen", fenster.sprache); onClicked: pageStack.push(Qt.resolvedUrl("InfoSeite.qml")) }
+            MenuItem { text: R.t("Mein Pass", fenster.sprache); onClicked: pageStack.push(Qt.resolvedUrl("PassSeite.qml")) }
             MenuItem {
-                text: "Tauschen"
+                text: R.t("Tauschen", fenster.sprache)
                 onClicked: { var t = seite.von; seite.von = seite.nach; seite.nach = t }
             }
         }
         Column {
             id: spalte
             width: parent.width
-            PageHeader { title: "Offline Rail"; description: fenster.bereit ? "offline" : "Fahrplan wird geladen …" }
+            PageHeader { title: "Offline Rail"; description: fenster.bereit ? R.t("offline", fenster.sprache) : R.t("Fahrplan wird geladen …", fenster.sprache) }
             ValueButton {
-                label: "Von"
-                value: seite.von ? R.ortName(seite.von) : "Bahnhof wählen"
-                onClicked: seite.ort("Von", function (o) { seite.von = o })
+                label: R.t("Von", fenster.sprache)
+                value: seite.von ? R.ortName(seite.von) : R.t("Bahnhof wählen", fenster.sprache)
+                onClicked: seite.ort(R.t("Von", fenster.sprache), function (o) { seite.von = o })
             }
             ValueButton {
-                label: "Nach"
-                value: seite.nach ? R.ortName(seite.nach) : "Bahnhof wählen"
-                onClicked: seite.ort("Nach", function (o) { seite.nach = o })
+                label: R.t("Nach", fenster.sprache)
+                value: seite.nach ? R.ortName(seite.nach) : R.t("Bahnhof wählen", fenster.sprache)
+                onClicked: seite.ort(R.t("Nach", fenster.sprache), function (o) { seite.nach = o })
             }
             ValueButton {
-                label: "Über"
+                label: R.t("Über", fenster.sprache)
                 value: seite.ueber ? R.ortName(seite.ueber) : "—"
-                onClicked: seite.ort("Über", function (o) { seite.ueber = o })
+                onClicked: seite.ort(R.t("Über", fenster.sprache), function (o) { seite.ueber = o })
                 onPressAndHold: seite.ueber = null
-                description: seite.ueber ? "Lange drücken zum Entfernen" : ""
+                description: seite.ueber ? R.t("Lange drücken zum Entfernen", fenster.sprache) : ""
             }
             ComboBox {
-                label: "Zeit gilt für"
+                label: R.t("Zeit gilt für", fenster.sprache)
                 currentIndex: seite.ankunft ? 1 : 0
                 menu: ContextMenu {
-                    MenuItem { text: "Abfahrt" }
-                    MenuItem { text: "Ankunft" }
+                    MenuItem { text: R.t("Abfahrt", fenster.sprache) }
+                    MenuItem { text: R.t("Ankunft", fenster.sprache) }
                 }
                 onCurrentIndexChanged: seite.ankunft = currentIndex === 1
             }
             ValueButton {
-                label: "Datum"
-                value: R.datumKurz(seite.wann)
+                label: R.t("Datum", fenster.sprache)
+                value: R.datumKurz(seite.wann, fenster.sprache)
                 onClicked: {
                     var d = pageStack.push("Sailfish.Silica.DatePickerDialog", { date: seite.wann })
                     d.accepted.connect(function () {
@@ -92,7 +92,7 @@ Page {
                 }
             }
             ValueButton {
-                label: "Uhrzeit"
+                label: R.t("Uhrzeit", fenster.sprache)
                 value: R.zeit([seite.wann.getHours(), seite.wann.getMinutes(), 0])
                 onClicked: {
                     var d = pageStack.push("Sailfish.Silica.TimePickerDialog",
@@ -105,18 +105,18 @@ Page {
                 }
                 onPressAndHold: seite.wann = new Date()
             }
-            SectionHeader { text: "Filter" }
-            TextSwitch { id: direkt; text: "Nur Direktverbindungen" }
-            TextSwitch { id: einmal; text: "Höchstens ein Umstieg" }
-            TextSwitch { id: nacht; text: "Nur Nachtzüge" }
-            TextSwitch { id: rad; text: "Fahrradmitnahme" }
-            TextSwitch { id: ohneRes; text: "Ohne Reservierungspflicht" }
-            TextSwitch { id: passNetz; text: "Nur im Pass-Netz" }
+            SectionHeader { text: R.t("Filter", fenster.sprache) }
+            TextSwitch { id: direkt; text: R.t("Nur Direktverbindungen", fenster.sprache) }
+            TextSwitch { id: einmal; text: R.t("Höchstens ein Umstieg", fenster.sprache) }
+            TextSwitch { id: nacht; text: R.t("Nur Nachtzüge", fenster.sprache) }
+            TextSwitch { id: rad; text: R.t("Fahrradmitnahme", fenster.sprache) }
+            TextSwitch { id: ohneRes; text: R.t("Ohne Reservierungspflicht", fenster.sprache) }
+            TextSwitch { id: passNetz; text: R.t("Nur im Pass-Netz", fenster.sprache) }
             ComboBox {
                 id: umstieg
-                label: "Umstiegszeit mindestens"
+                label: R.t("Umstiegszeit mindestens", fenster.sprache)
                 menu: ContextMenu {
-                    MenuItem { text: "normal" }
+                    MenuItem { text: R.t("normal", fenster.sprache) }
                     MenuItem { text: "10 min" }
                     MenuItem { text: "20 min" }
                     MenuItem { text: "30 min" }
@@ -127,7 +127,7 @@ Page {
             Item { width: 1; height: Theme.paddingLarge }
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: "Verbindungen suchen"
+                text: R.t("Verbindungen suchen", fenster.sprache)
                 enabled: !!seite.von && !!seite.nach && fenster.status && fenster.status.data
                 onClicked: seite.suchen()
             }

@@ -14,10 +14,10 @@ Page {
     property string erfolg: ""
     Anfrage {
         id: imp
-        onFertig: { seite.erfolg = daten.files + " Dateien übernommen."; fenster.bereit = false; fenster.statusHolen() }
-        onFehler: seite.fehler = R.fehlerText(text)
+        onFertig: { seite.erfolg = daten.files + R.t(" Dateien übernommen.", fenster.sprache); fenster.bereit = false; fenster.statusHolen() }
+        onFehler: seite.fehler = R.fehlerText(text, fenster.sprache)
     }
-    Kopf { id: kopf; titel: "Fahrplan importieren"; laedt: imp.laeuft }
+    Kopf { id: kopf; titel: R.t("Fahrplan importieren", fenster.sprache); laedt: imp.laeuft }
     Flickable {
         id: fl
         anchors { top: kopf.bottom; left: parent.left; right: parent.right; bottom: parent.bottom }
@@ -32,16 +32,16 @@ Page {
             Label {
                 width: parent.width
                 wrapMode: Text.WordWrap
-                text: "Die Verbindungssuche rechnet mit der HAFAS-Engine und dem Fahrplan aus der Android-App "
-                      + "„Interrail/Eurail Rail Planner“. Beides wird einmalig aus deiner eigenen Kopie der App "
-                      + "übernommen (etwa 130 MB)."
+                text: R.t("Die Verbindungssuche rechnet mit der HAFAS-Engine und dem Fahrplan aus der Android-App ", fenster.sprache)
+                      + R.t("„Interrail/Eurail Rail Planner“. Beides wird einmalig aus deiner eigenen Kopie der App ", fenster.sprache)
+                      + R.t("übernommen (etwa 130 MB).", fenster.sprache)
             }
             Label {
                 width: parent.width
                 wrapMode: Text.WordWrap
                 font.pixelSize: 20
                 color: "#fdb924"
-                text: "Die .xapk-Fassung „armeabi-v7a“ (z. B. von APKPure) nach MyDocs/Downloads kopieren."
+                text: R.t("Die .xapk-Fassung „armeabi-v7a“ (z. B. von APKPure) nach MyDocs/Downloads kopieren.", fenster.sprache)
             }
             Repeater {
                 id: liste
@@ -64,11 +64,11 @@ Page {
                 visible: liste.count === 0
                 wrapMode: Text.WordWrap
                 color: "#8c8c8c"
-                text: "Kein Rail-Planner-Paket gefunden. Nach dem Kopieren oben rechts aktualisieren."
+                text: R.t("Kein Rail-Planner-Paket gefunden. Nach dem Kopieren oben rechts aktualisieren.", fenster.sprache)
             }
-            Label { width: parent.width; visible: imp.laeuft; text: "Entpacke …"; color: "#fdb924" }
+            Label { width: parent.width; visible: imp.laeuft; text: R.t("Entpacke …", fenster.sprache); color: "#fdb924" }
             Label { width: parent.width; visible: seite.fehler !== ""; text: seite.fehler; wrapMode: Text.WordWrap; color: "#ff6060" }
-            Label { width: parent.width; visible: seite.erfolg !== ""; text: seite.erfolg + " Zurück zur Suche."; wrapMode: Text.WordWrap; color: "#fdb924" }
+            Label { width: parent.width; visible: seite.erfolg !== ""; text: seite.erfolg + R.t(" Zurück zur Suche.", fenster.sprache); wrapMode: Text.WordWrap; color: "#fdb924" }
         }
     }
 }

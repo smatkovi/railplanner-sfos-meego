@@ -1,4 +1,5 @@
 import QtQuick 2.0
+import "../rp.js" as R
 
 // Eine Anfrage an den Dienst, als Baustein fuer die Seiten (as on the N9,
 // meego/qml/Anfrage.qml).
@@ -33,7 +34,7 @@ Item {
             try {
                 wert = JSON.parse(daten)
             } catch (e) {
-                anfrage.fehler("Unlesbare Antwort des Dienstes")
+                anfrage.fehler(R.t("Unlesbare Antwort des Dienstes", fenster.sprache))
                 return
             }
             if (ok)

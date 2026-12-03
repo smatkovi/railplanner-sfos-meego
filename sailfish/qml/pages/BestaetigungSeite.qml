@@ -1,5 +1,6 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import "../rp.js" as R
 
 // Confirmation before anything changes the pass on the server.
 Dialog {
@@ -9,7 +10,7 @@ Dialog {
     Column {
         width: parent.width
         spacing: Theme.paddingLarge
-        DialogHeader { acceptText: "Ja"; cancelText: "Abbrechen" }
+        DialogHeader { acceptText: R.t("Ja", fenster.sprache); cancelText: R.t("Abbrechen", fenster.sprache) }
         Label {
             x: Theme.horizontalPageMargin
             width: parent.width - 2 * x

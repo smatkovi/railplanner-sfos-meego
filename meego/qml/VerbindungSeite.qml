@@ -8,19 +8,19 @@ Page {
     property variant verbindung
     tools: ToolBarLayout {
         ToolIcon { iconId: "toolbar-back"; onClicked: pageStack.pop() }
-        ToolButton { text: "Zu meinen Fahrten"; enabled: !merken.laeuft; onClicked: merken.senden("trip_add", { connection: seite.verbindung }) }
+        ToolButton { text: R.t("Zu meinen Fahrten", fenster.sprache); enabled: !merken.laeuft; onClicked: merken.senden("trip_add", { connection: seite.verbindung }) }
     }
     Anfrage {
         id: merken
         ziel: Pass
-        onFertig: fenster.meldung("Zu „Meine Fahrten“ hinzugefügt.")
+        onFertig: fenster.meldung(R.t("Zu „Meine Fahrten“ hinzugefügt.", fenster.sprache))
         onFehler: fenster.meldung(text)
     }
     Kopf {
         id: kopf
         titel: R.zeit(R.abfahrt(verbindung)) + " – " + R.zeit(R.ankunft(verbindung)) + R.plusTag(R.ankunft(verbindung))
-        untertitel: R.datumText(verbindung.date) + " · " + R.dauer(R.gesamt(verbindung)) + " · "
-                    + (R.umstiege(verbindung) === 0 ? "direkt" : R.umstiege(verbindung) + " Umstiege")
+        untertitel: R.datumText(verbindung.date, fenster.sprache) + " · " + R.dauer(R.gesamt(verbindung)) + " · "
+                    + (R.umstiege(verbindung) === 0 ? R.t("direkt", fenster.sprache) : R.umstiege(verbindung) + R.t(" Umstiege", fenster.sprache))
     }
     Flickable {
         id: fl
@@ -49,7 +49,7 @@ Page {
                         text: {
                             var a = R.ortName(s.dep.loc), b = R.ortName(s.arr.loc)
                             var m = R.minuten(s.arr.arr || s.arr.dep) - R.minuten(s.dep.dep || s.dep.arr)
-                            return (a === b ? "Umstieg" : "Fußweg nach " + b) + (m > 0 ? " · " + m + " min" : "")
+                            return (a === b ? R.t("Umstieg", fenster.sprache) : R.t("Fußweg nach ", fenster.sprache) + b) + (m > 0 ? " · " + m + " min" : "")
                         }
                     }
                     Item {
@@ -68,7 +68,7 @@ Page {
                             Label {
                                 width: parent.width
                                 text: R.zugName(s.train) + "   " + R.dauer(R.minuten(s.arr.arr) - R.minuten(s.dep.dep))
-                                      + (s.stops && s.stops.length > 2 ? "   " + (s.stops.length - 2) + " Halte " + (abschnitt.offen ? "▴" : "▾") : "")
+                                      + (s.stops && s.stops.length > 2 ? "   " + (s.stops.length - 2) + R.t(" Halte ", fenster.sprache) + (abschnitt.offen ? "▴" : "▾") : "")
                                 color: "#fdb924"
                                 font.pixelSize: 20
                             }
@@ -106,7 +106,7 @@ Page {
                 wrapMode: Text.WordWrap
                 font.pixelSize: 18
                 color: "#8c8c8c"
-                text: "Planmäßiger Fahrplan ohne Echtzeit. Zug antippen: Zwischenhalte und Ausstattung."
+                text: R.t("Planmäßiger Fahrplan ohne Echtzeit. Zug antippen: Zwischenhalte und Ausstattung.", fenster.sprache)
             }
         }
     }

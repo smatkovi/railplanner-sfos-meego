@@ -12,22 +12,22 @@ Page {
     Anfrage {
         id: merken
         ziel: Pass
-        onFertig: fenster.meldung("Zu „Meine Fahrten“ hinzugefügt.")
+        onFertig: fenster.meldung(R.t("Zu „Meine Fahrten“ hinzugefügt.", fenster.sprache))
         onFehler: fenster.meldung(text)
     }
     SilicaFlickable {
         anchors.fill: parent
         contentHeight: spalte.height + Theme.paddingLarge
         PullDownMenu {
-            MenuItem { text: "Zu meinen Fahrten (Pass)"; onClicked: merken.senden("trip_add", { connection: seite.verbindung }) }
+            MenuItem { text: R.t("Zu meinen Fahrten (Pass)", fenster.sprache); onClicked: merken.senden("trip_add", { connection: seite.verbindung }) }
         }
         Column {
             id: spalte
             width: parent.width
             PageHeader {
                 title: R.zeit(R.abfahrt(verbindung)) + " – " + R.zeit(R.ankunft(verbindung)) + R.plusTag(R.ankunft(verbindung))
-                description: R.datumText(verbindung.date) + " · " + R.dauer(R.gesamt(verbindung))
-                             + " · " + (R.umstiege(verbindung) === 0 ? "direkt" : R.umstiege(verbindung) + " Umstiege")
+                description: R.datumText(verbindung.date, fenster.sprache) + " · " + R.dauer(R.gesamt(verbindung))
+                             + " · " + (R.umstiege(verbindung) === 0 ? R.t("direkt", fenster.sprache) : R.umstiege(verbindung) + R.t(" Umstiege", fenster.sprache))
             }
             Repeater {
                 model: verbindung.sections
@@ -51,7 +51,7 @@ Page {
                         text: {
                             var a = R.ortName(s.dep.loc), b = R.ortName(s.arr.loc)
                             var m = R.minuten(s.arr.arr || s.arr.dep) - R.minuten(s.dep.dep || s.dep.arr)
-                            return (a === b ? "Umstieg" : "Fußweg nach " + b) + (m > 0 ? " · " + m + " min" : "")
+                            return (a === b ? R.t("Umstieg", fenster.sprache) : R.t("Fußweg nach ", fenster.sprache) + b) + (m > 0 ? " · " + m + " min" : "")
                         }
                     }
                     BackgroundItem {
@@ -84,7 +84,7 @@ Page {
                                 x: Theme.itemSizeSmall * 1.2
                                 width: parent.width - x
                                 text: R.zugName(s.train) + "   " + R.dauer(R.minuten(s.arr.arr) - R.minuten(s.dep.dep))
-                                      + (s.stops.length > 2 ? "   " + (s.stops.length - 2) + " Halte " + (abschnitt.offen ? "▴" : "▾") : "")
+                                      + (s.stops.length > 2 ? "   " + (s.stops.length - 2) + R.t(" Halte ", fenster.sprache) + (abschnitt.offen ? "▴" : "▾") : "")
                                 color: Theme.highlightColor
                                 font.pixelSize: Theme.fontSizeSmall
                             }
@@ -140,7 +140,7 @@ Page {
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeExtraSmall
                 color: Theme.secondaryColor
-                text: "Planmäßiger Fahrplan ohne Echtzeit. Zug antippen: Zwischenhalte und Ausstattung."
+                text: R.t("Planmäßiger Fahrplan ohne Echtzeit. Zug antippen: Zwischenhalte und Ausstattung.", fenster.sprache)
             }
         }
         VerticalScrollDecorator { }

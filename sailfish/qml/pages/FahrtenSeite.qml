@@ -44,9 +44,9 @@ Page {
             return
         }
         var d = pageStack.push(Qt.resolvedUrl("BestaetigungSeite.qml"), {
-            titel: "Reisetag aktivieren",
-            nachricht: "Für den " + R.isoNachDatum(leg.date) + " ist noch kein Reisetag aktiviert. "
-                       + "Jetzt aktivieren und einchecken?\n\nDer Tag zählt dann als einer deiner Reisetage."
+            titel: R.t("Reisetag aktivieren", fenster.sprache),
+            nachricht: R.t("Für den ", fenster.sprache) + R.isoNachDatum(leg.date, fenster.sprache) + R.t(" ist noch kein Reisetag aktiviert. ", fenster.sprache)
+                       + R.t("Jetzt aktivieren und einchecken?\n\nDer Tag zählt dann als einer deiner Reisetage.", fenster.sprache)
         })
         d.accepted.connect(function () {
             seite.warteCheckin = w
@@ -58,16 +58,16 @@ Page {
         id: liste
         anchors.fill: parent
         model: seite.fahrten
-        header: PageHeader { title: "Meine Fahrten"; description: tagAn.laeuft ? "aktiviere Reisetag …" : "" }
+        header: PageHeader { title: R.t("Meine Fahrten", fenster.sprache); description: tagAn.laeuft ? R.t("aktiviere Reisetag …", fenster.sprache) : "" }
         delegate: Column {
             id: fahrt
             width: liste.width
             property var f: modelData
-            SectionHeader { text: R.datumText(f.date.split("-").reverse().map(Number)) }
+            SectionHeader { text: R.datumText(f.date.split("-").reverse().map(Number), fenster.sprache) }
             ListItem {
                 contentHeight: Theme.itemSizeSmall
                 menu: ContextMenu {
-                    MenuItem { text: "Entfernen"; onClicked: aendern.senden("trip_remove", { id: fahrt.f.id }) }
+                    MenuItem { text: R.t("Entfernen", fenster.sprache); onClicked: aendern.senden("trip_remove", { id: fahrt.f.id }) }
                 }
                 Label {
                     x: Theme.horizontalPageMargin
@@ -85,15 +85,15 @@ Page {
                     automaticCheck: false
                     text: R.zeit([modelData.dep[0], modelData.dep[1], 0]) + " " + R.ortName({ name: modelData.from })
                           + " → " + R.zeit([modelData.arr[0], modelData.arr[1], 0]) + " " + R.ortName({ name: modelData.to })
-                    description: R.zugName(modelData.train) + (modelData.checkedIn ? " · eingecheckt" : " · antippen zum Einchecken")
+                    description: R.zugName(modelData.train) + (modelData.checkedIn ? R.t(" · eingecheckt", fenster.sprache) : R.t(" · antippen zum Einchecken", fenster.sprache))
                     onClicked: seite.einchecken(fahrt.f, modelData)
                 }
             }
         }
         ViewPlaceholder {
             enabled: seite.fahrten.length === 0 && !laden.laeuft
-            text: "Noch keine Fahrten"
-            hintText: "In einer Verbindung oben ziehen: „Zu meinen Fahrten“"
+            text: R.t("Noch keine Fahrten", fenster.sprache)
+            hintText: R.t("In einer Verbindung oben ziehen: „Zu meinen Fahrten“", fenster.sprache)
         }
         VerticalScrollDecorator { }
     }

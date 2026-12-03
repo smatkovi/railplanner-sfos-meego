@@ -28,11 +28,11 @@ Page {
     function einchecken(f, leg) {
         var w = { tripId: f.id, legId: leg.id, on: !leg.checkedIn }
         if (leg.checkedIn || !seite.pass || !seite.pass.start || tagAktiv(leg.date)) { aendern.senden("checkin", w); return }
-        frage.stellen("Reisetag aktivieren",
-                      "Für den " + R.isoNachDatum(leg.date) + " ist noch kein Reisetag aktiviert. Jetzt aktivieren und einchecken?\n\nDer Tag zählt dann als einer deiner Reisetage.",
+        frage.stellen(R.t("Reisetag aktivieren", fenster.sprache),
+                      R.t("Für den ", fenster.sprache) + R.isoNachDatum(leg.date, fenster.sprache) + R.t(" ist noch kein Reisetag aktiviert. Jetzt aktivieren und einchecken?\n\nDer Tag zählt dann als einer deiner Reisetage.", fenster.sprache),
                       function () { seite.warteCheckin = w; tagAn.senden("activate_day", { passId: seite.pass.id, date: leg.date, inout: false }) })
     }
-    Kopf { id: kopf; titel: "Meine Fahrten"; laedt: laden.laeuft || aendern.laeuft || tagAn.laeuft }
+    Kopf { id: kopf; titel: R.t("Meine Fahrten", fenster.sprache); laedt: laden.laeuft || aendern.laeuft || tagAn.laeuft }
     Flickable {
         id: fl
         anchors { top: kopf.bottom; left: parent.left; right: parent.right; bottom: parent.bottom }
@@ -55,13 +55,13 @@ Page {
                             x: 16
                             width: parent.width - 32
                             anchors.verticalCenter: parent.verticalCenter
-                            Label { text: R.datumText(fahrt.f.date.split("-").reverse().map(Number)); font.pixelSize: 18; color: "#8c8c8c" }
+                            Label { text: R.datumText(fahrt.f.date.split("-").reverse().map(Number), fenster.sprache); font.pixelSize: 18; color: "#8c8c8c" }
                             Label { width: parent.width; text: R.ortName({ name: fahrt.f.from }) + " → " + R.ortName({ name: fahrt.f.to }); color: "#fdb924"; elide: Text.ElideRight }
                         }
                         MouseArea {
                             id: mk
                             anchors.fill: parent
-                            onPressAndHold: frage.stellen("Fahrt entfernen", "Diese Fahrt aus „Meine Fahrten“ entfernen?",
+                            onPressAndHold: frage.stellen(R.t("Fahrt entfernen", fenster.sprache), R.t("Diese Fahrt aus „Meine Fahrten“ entfernen?", fenster.sprache),
                                                           function () { aendern.senden("trip_remove", { id: fahrt.f.id }) })
                         }
                     }
@@ -79,7 +79,7 @@ Page {
                                     text: R.zeit([modelData.dep[0], modelData.dep[1], 0]) + " " + R.ortName({ name: modelData.from })
                                           + " → " + R.zeit([modelData.arr[0], modelData.arr[1], 0]) + " " + R.ortName({ name: modelData.to })
                                 }
-                                Label { text: R.zugName(modelData.train) + (modelData.checkedIn ? " · eingecheckt" : ""); font.pixelSize: 18; color: "#8c8c8c" }
+                                Label { text: R.zugName(modelData.train) + (modelData.checkedIn ? R.t(" · eingecheckt", fenster.sprache) : ""); font.pixelSize: 18; color: "#8c8c8c" }
                             }
                             Switch {
                                 id: sw
@@ -99,7 +99,7 @@ Page {
                 wrapMode: Text.WordWrap
                 font.pixelSize: 24
                 color: "#8c8c8c"
-                text: "\nNoch keine Fahrten. In einer Verbindung unten „Zu meinen Fahrten“ tippen.\n\nGedrückt halten entfernt eine Fahrt."
+                text: R.t("\nNoch keine Fahrten. In einer Verbindung unten „Zu meinen Fahrten“ tippen.\n\nGedrückt halten entfernt eine Fahrt.", fenster.sprache)
             }
         }
     }

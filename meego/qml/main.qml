@@ -13,10 +13,23 @@ PageStackWindow {
     property bool bereit: false
     property bool laedt: false
     property string kernVersion: ""
+    property string sprache: "en"      // interface language, "en" (default) or "de"
+
+    function spracheSetzen(l) {
+        sprache = l
+        einst.senden("set_settings", { lang: l })
+        passSprache.senden("lang", { lang: l })
+    }
+    Anfrage {
+        id: einst
+        onFertig: { fenster.sprache = daten.lang; passSprache.senden("lang", { lang: daten.lang }) }
+    }
+    Anfrage { id: passSprache; ziel: Pass }
 
     function statusHolen() { st.senden("status", {}) }
     Component.onCompleted: {
         theme.inverted = true
+        einst.senden("settings", {})
         statusHolen()
     }
     Anfrage {
@@ -35,7 +48,7 @@ PageStackWindow {
     Anfrage {
         id: laden
         onFertig: { fenster.laedt = false; fenster.bereit = true; fenster.kernVersion = daten.version || "" }
-        onFehler: { fenster.laedt = false; fenster.meldung(R.fehlerText(text)) }
+        onFehler: { fenster.laedt = false; fenster.meldung(R.fehlerText(text, fenster.sprache)) }
     }
 
     function meldung(text) {

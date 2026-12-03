@@ -45,7 +45,7 @@ impl Kontext {
     }
     fn pass(&self, id: &str) -> Result<Value, String> {
         let alle = self.passes.lock().unwrap();
-        if alle[id].is_object() { Ok(alle[id].clone()) } else { Err("Unbekannter Pass".into()) }
+        if alle[id].is_object() { Ok(alle[id].clone()) } else { Err(crate::sprache::t("Unbekannter Pass", "Unknown pass")) }
     }
 
     fn kopf(&self, mit_geraet: bool) -> Result<Vec<(String, String)>, String> {
@@ -94,12 +94,12 @@ fn neue_id() -> String {
 /// A connection of the timetable engine -> a My Trip journey.
 /// Engine shapes: date [d,m,y]; section {dep:{loc,dep},arr:{loc,arr},train?}
 fn fahrt_aus_verbindung(c: &Value) -> Result<Value, String> {
-    let d = c["date"].as_array().ok_or("Verbindung ohne Datum")?;
+    let d = c["date"].as_array().ok_or_else(|| crate::sprache::t("Verbindung ohne Datum", "Connection without date"))?;
     let (tag, monat, jahr) = (d[0].as_i64().unwrap_or(0), d[1].as_i64().unwrap_or(0), d[2].as_i64().unwrap_or(0));
     // day offsets of the legs shift the date (night trains)
     let basis = tage_seit_1970(jahr, monat, tag);
     let mut legs = vec![];
-    for (i, s) in c["sections"].as_array().ok_or("Verbindung ohne Abschnitte")?.iter().enumerate() {
+    for (i, s) in c["sections"].as_array().ok_or_else(|| crate::sprache::t("Verbindung ohne Abschnitte", "Connection without sections"))?.iter().enumerate() {
         if s["train"].is_null() {
             continue;
         }
@@ -115,7 +115,7 @@ fn fahrt_aus_verbindung(c: &Value) -> Result<Value, String> {
         }));
     }
     if legs.is_empty() {
-        return Err("Die Verbindung hat keinen Zug.".into());
+        return Err(crate::sprache::t("Die Verbindung hat keinen Zug.", "The connection has no train."));
     }
     let erste = legs[0].clone();
     let letzte = legs[legs.len() - 1].clone();
@@ -146,28 +146,28 @@ fn fehler(a: &Antwort) -> String {
     let v: Value = serde_json::from_str(&a.text).unwrap_or(Value::Null);
     let code = v["code"].as_str().unwrap_or("");
     let text = match code {
-        "ALREADY_REDEEMED" | "DEVICE_BIND_ERROR" => "Der Pass ist schon auf einem anderen Telefon.",
-        "ALREADY_REDEEMED_NO_UNREDEEM" | "DEVICE_BIND_NO_UNREDEEM_ERROR" => "Der Pass ist auf einem anderen Telefon und kann nicht mehr umziehen.",
-        "NO_PASSES_FOR_REDEEM" | "VALIDATION_ERROR" => "Passnummer und Nachname passen nicht zusammen.",
-        "MFA_TOKEN_EXPIRED" => "Der Code ist abgelaufen. Bitte neu anfordern.",
-        "MFA_VALIDATION_ERROR" => "Der Code stimmt nicht.",
-        "MFA_MAX_ATTEMPTS_EXCEEDED" => "Zu viele falsche Codes. Bitte später erneut versuchen.",
-        "DAY_ALREADY_ACTIVATED" => "Dieser Tag ist schon aktiviert.",
-        "TRAVEL_DATE_OUT_OF_PASS_START_END_DATE" => "Das Datum liegt außerhalb der Gültigkeit des Passes.",
-        "TRAVEL_DATE_IN_THE_PAST" => "Das Datum liegt in der Vergangenheit.",
-        "START_DATE_IN_THE_PAST_OR_TODAY" | "PASS_START_DATE_IN_THE_PAST" => "Das Startdatum muss in der Zukunft liegen.",
-        "PASS_IS_BLOCKED" => "Der Pass ist gesperrt.",
-        "PASS_IS_EXPIRED" => "Der Pass ist abgelaufen.",
-        "ACTIVATE_NOT_POSSIBLE" => "Aktivieren ist nicht möglich.",
-        "INVALID_VERSION" => "Der Pass wurde inzwischen geändert. Bitte aktualisieren.",
-        "INBOUND_OUTBOUND_ALREADY_ACTIVATED" => "Diese Heimatland-Fahrt ist schon eingetragen.",
-        "INBOUND_OUTBOUND_DATE_IN_THE_PAST_OR_TODAY" => "Heimatland-Fahrten lassen sich nur für künftige Tage ändern.",
-        "INCOMPATIBLE_MOBILE_APPLICATION" => "Der Server lehnt diese App-Version ab.",
-        "FILE_HAS_NOT_BEEN_GENERATED_YET" => "Das Ticket ist noch nicht fertig. Gleich nochmal versuchen.",
-        _ => "",
+        "ALREADY_REDEEMED" | "DEVICE_BIND_ERROR" => crate::sprache::t("Der Pass ist schon auf einem anderen Telefon.", "The pass is already on another phone."),
+        "ALREADY_REDEEMED_NO_UNREDEEM" | "DEVICE_BIND_NO_UNREDEEM_ERROR" => crate::sprache::t("Der Pass ist auf einem anderen Telefon und kann nicht mehr umziehen.", "The pass is on another phone and cannot move any more."),
+        "NO_PASSES_FOR_REDEEM" | "VALIDATION_ERROR" => crate::sprache::t("Passnummer und Nachname passen nicht zusammen.", "Pass number and last name do not match."),
+        "MFA_TOKEN_EXPIRED" => crate::sprache::t("Der Code ist abgelaufen. Bitte neu anfordern.", "The code has expired. Please request a new one."),
+        "MFA_VALIDATION_ERROR" => crate::sprache::t("Der Code stimmt nicht.", "The code is wrong."),
+        "MFA_MAX_ATTEMPTS_EXCEEDED" => crate::sprache::t("Zu viele falsche Codes. Bitte später erneut versuchen.", "Too many wrong codes. Please try again later."),
+        "DAY_ALREADY_ACTIVATED" => crate::sprache::t("Dieser Tag ist schon aktiviert.", "This day is already activated."),
+        "TRAVEL_DATE_OUT_OF_PASS_START_END_DATE" => crate::sprache::t("Das Datum liegt außerhalb der Gültigkeit des Passes.", "The date is outside the validity of the pass."),
+        "TRAVEL_DATE_IN_THE_PAST" => crate::sprache::t("Das Datum liegt in der Vergangenheit.", "The date is in the past."),
+        "START_DATE_IN_THE_PAST_OR_TODAY" | "PASS_START_DATE_IN_THE_PAST" => crate::sprache::t("Das Startdatum muss in der Zukunft liegen.", "The start date must be in the future."),
+        "PASS_IS_BLOCKED" => crate::sprache::t("Der Pass ist gesperrt.", "The pass is blocked."),
+        "PASS_IS_EXPIRED" => crate::sprache::t("Der Pass ist abgelaufen.", "The pass has expired."),
+        "ACTIVATE_NOT_POSSIBLE" => crate::sprache::t("Aktivieren ist nicht möglich.", "Activation is not possible."),
+        "INVALID_VERSION" => crate::sprache::t("Der Pass wurde inzwischen geändert. Bitte aktualisieren.", "The pass has changed meanwhile. Please refresh."),
+        "INBOUND_OUTBOUND_ALREADY_ACTIVATED" => crate::sprache::t("Diese Heimatland-Fahrt ist schon eingetragen.", "This home country trip is already added."),
+        "INBOUND_OUTBOUND_DATE_IN_THE_PAST_OR_TODAY" => crate::sprache::t("Heimatland-Fahrten lassen sich nur für künftige Tage ändern.", "Home country trips can only be changed for future days."),
+        "INCOMPATIBLE_MOBILE_APPLICATION" => crate::sprache::t("Der Server lehnt diese App-Version ab.", "The server rejects this app version."),
+        "FILE_HAS_NOT_BEEN_GENERATED_YET" => crate::sprache::t("Das Ticket ist noch nicht fertig. Gleich nochmal versuchen.", "The ticket is not ready yet. Try again in a moment."),
+        _ => String::new(),
     };
     if !text.is_empty() {
-        return text.to_string();
+        return text;
     }
     let msg = v["message"].as_str().unwrap_or("");
     format!("Server: HTTP {} {} {}", a.status, code, if msg.is_empty() { a.text.chars().take(160).collect::<String>() } else { msg.to_string() })
@@ -198,16 +198,20 @@ fn zusammenfassung(p: &Value) -> Value {
 }
 
 fn s<'a>(w: &'a Value, k: &str) -> Result<&'a str, String> {
-    w[k].as_str().filter(|x| !x.is_empty()).ok_or_else(|| format!("{} fehlt", k))
+    w[k].as_str().filter(|x| !x.is_empty()).ok_or_else(|| format!("{} {}", k, crate::sprache::t("fehlt", "missing")))
 }
 fn datum(w: &Value) -> Result<String, String> {
     let d = s(w, "date")?;
     let ok = d.len() == 10 && d.as_bytes()[4] == b'-' && d.as_bytes()[7] == b'-';
-    if ok { Ok(d.to_string()) } else { Err("Datum im Format JJJJ-MM-TT".into()) }
+    if ok { Ok(d.to_string()) } else { Err(crate::sprache::t("Datum im Format JJJJ-MM-TT", "Date as YYYY-MM-DD")) }
 }
 
 pub fn bearbeiten(k: &Kontext, befehl: &str, w: &Value) -> Result<Value, String> {
     match befehl {
+        "lang" => {
+            crate::sprache::setzen(w["lang"].as_str().unwrap_or("en"));
+            Ok(json!({}))
+        }
         "status" => {
             let alle = k.passes.lock().unwrap();
             let liste: Vec<Value> = alle.as_object().map(|m| m.values().map(zusammenfassung).collect()).unwrap_or_default();
@@ -311,14 +315,14 @@ pub fn bearbeiten(k: &Kontext, befehl: &str, w: &Value) -> Result<Value, String>
             let t = w["travelId"].as_i64().ok_or("travelId fehlt")?;
             let p = k.pass(id)?;
             let reise = p["travels"].as_array().and_then(|l| l.iter().find(|x| x["id"].as_i64() == Some(t)).cloned())
-                .ok_or("Unbekannter Reisetag")?;
+                .ok_or_else(|| crate::sprache::t("Unbekannter Reisetag", "Unknown travel day"))?;
             let v = &reise["travelVersion"];
             let mut aus = json!({});
             for (art, pfad, tk, vk, hk, hv) in [
                 ("barcode", "barcode", "barcodeToken", "barcodeVersion", "X-Barcode-Token", "X-Barcode-Version"),
                 ("security", "securityImage", "securityImageToken", "securityImageVersion", "X-Security-Image-Token", "X-Security-Image-Version"),
             ] {
-                let tok = v[tk].as_str().ok_or("Für diesen Tag gibt es noch kein Ticket.")?;
+                let tok = v[tk].as_str().ok_or_else(|| crate::sprache::t("Für diesen Tag gibt es noch kein Ticket.", "There is no ticket for this day yet."))?;
                 let ver = v[vk].as_str().unwrap_or("");
                 let datei = k.ordner.join("img").join(format!("{}-{}-{}-{}.png", id, t, art, ver));
                 if !datei.exists() {
@@ -390,7 +394,7 @@ pub fn bearbeiten(k: &Kontext, befehl: &str, w: &Value) -> Result<Value, String>
                 }
             }
             if !gefunden {
-                return Err("Unbekannte Fahrt".into());
+                return Err(crate::sprache::t("Unbekannte Fahrt", "Unknown trip"));
             }
             let kopie = alle.clone();
             k.fahrten_speichern(&kopie);

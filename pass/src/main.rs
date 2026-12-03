@@ -11,6 +11,7 @@ mod ablage;
 mod api;
 mod konto;
 mod netz;
+mod sprache;
 mod srp;
 
 use serde_json::Value;

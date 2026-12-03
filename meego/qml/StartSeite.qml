@@ -50,7 +50,7 @@ Page {
     Kopf {
         id: kopf
         titel: "Offline Rail"
-        untertitel: fenster.bereit ? "offline" : (fenster.laedt ? "Fahrplan wird geladen …" : "")
+        untertitel: fenster.bereit ? R.t("offline", fenster.sprache) : (fenster.laedt ? R.t("Fahrplan wird geladen …", fenster.sprache) : "")
         laedt: fenster.laedt
     }
     Flickable {
@@ -60,42 +60,42 @@ Page {
         Column {
             id: spalte
             width: parent.width
-            Zeile { titel: "Von"; wert: seite.von ? R.ortName(seite.von) : "Bahnhof wählen"; onClicked: seite.ort("Von", "von") }
-            Zeile { titel: "Nach"; wert: seite.nach ? R.ortName(seite.nach) : "Bahnhof wählen"; onClicked: seite.ort("Nach", "nach") }
+            Zeile { titel: R.t("Von", fenster.sprache); wert: seite.von ? R.ortName(seite.von) : R.t("Bahnhof wählen", fenster.sprache); onClicked: seite.ort(R.t("Von", fenster.sprache), "von") }
+            Zeile { titel: R.t("Nach", fenster.sprache); wert: seite.nach ? R.ortName(seite.nach) : R.t("Bahnhof wählen", fenster.sprache); onClicked: seite.ort(R.t("Nach", fenster.sprache), "nach") }
             Zeile {
-                titel: seite.ueber ? "Über (gedrückt halten: entfernen)" : "Über"
+                titel: seite.ueber ? R.t("Über (gedrückt halten: entfernen)", fenster.sprache) : R.t("Über", fenster.sprache)
                 wert: seite.ueber ? R.ortName(seite.ueber) : "—"
-                onClicked: seite.ort("Über", "ueber")
+                onClicked: seite.ort(R.t("Über", fenster.sprache), "ueber")
                 onPressAndHold: seite.ueber = null
             }
             Zeile {
-                titel: seite.ankunft ? "Ankunft" : "Abfahrt"
-                wert: R.datumKurz(seite.wann) + ", " + R.zeit([seite.wann.getHours(), seite.wann.getMinutes(), 0])
+                titel: seite.ankunft ? R.t("Ankunft", fenster.sprache) : R.t("Abfahrt", fenster.sprache)
+                wert: R.datumKurz(seite.wann, fenster.sprache) + ", " + R.zeit([seite.wann.getHours(), seite.wann.getMinutes(), 0])
                 onClicked: datum.open()
                 onPressAndHold: seite.wann = new Date()
             }
             ButtonRow {
                 width: parent.width - 32
                 x: 16
-                Button { text: "Abfahrt"; checked: !seite.ankunft; onClicked: seite.ankunft = false }
-                Button { text: "Ankunft"; checked: seite.ankunft; onClicked: seite.ankunft = true }
+                Button { text: R.t("Abfahrt", fenster.sprache); checked: !seite.ankunft; onClicked: seite.ankunft = false }
+                Button { text: R.t("Ankunft", fenster.sprache); checked: seite.ankunft; onClicked: seite.ankunft = true }
             }
             Item { width: 1; height: 16 }
-            Schalter { id: direkt; text: "Nur Direktverbindungen" }
-            Schalter { id: einmal; text: "Höchstens ein Umstieg" }
-            Schalter { id: nacht; text: "Nur Nachtzüge" }
-            Schalter { id: rad; text: "Fahrradmitnahme" }
-            Schalter { id: ohneRes; text: "Ohne Reservierungspflicht" }
-            Schalter { id: passNetz; text: "Nur im Pass-Netz" }
+            Schalter { id: direkt; text: R.t("Nur Direktverbindungen", fenster.sprache) }
+            Schalter { id: einmal; text: R.t("Höchstens ein Umstieg", fenster.sprache) }
+            Schalter { id: nacht; text: R.t("Nur Nachtzüge", fenster.sprache) }
+            Schalter { id: rad; text: R.t("Fahrradmitnahme", fenster.sprache) }
+            Schalter { id: ohneRes; text: R.t("Ohne Reservierungspflicht", fenster.sprache) }
+            Schalter { id: passNetz; text: R.t("Nur im Pass-Netz", fenster.sprache) }
             Zeile {
-                titel: "Umstiegszeit mindestens"
-                wert: seite.umstieg === 0 ? "normal" : seite.umstiegWerte[seite.umstieg] + " min"
+                titel: R.t("Umstiegszeit mindestens", fenster.sprache)
+                wert: seite.umstieg === 0 ? R.t("normal", fenster.sprache) : seite.umstiegWerte[seite.umstieg] + " min"
                 onClicked: seite.umstieg = (seite.umstieg + 1) % seite.umstiegWerte.length
             }
             Item { width: 1; height: 24 }
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: "Verbindungen suchen"
+                text: R.t("Verbindungen suchen", fenster.sprache)
                 enabled: !!seite.von && !!seite.nach && fenster.status && fenster.status.data
                 onClicked: seite.suchen()
             }
@@ -104,9 +104,9 @@ Page {
 
     DatePickerDialog {
         id: datum
-        titleText: "Datum"
-        acceptButtonText: "Weiter"
-        rejectButtonText: "Abbrechen"
+        titleText: R.t("Datum", fenster.sprache)
+        acceptButtonText: R.t("Weiter", fenster.sprache)
+        rejectButtonText: R.t("Abbrechen", fenster.sprache)
         onAccepted: {
             var n = new Date(seite.wann)
             n.setFullYear(year, month - 1, day)
@@ -119,11 +119,11 @@ Page {
     }
     TimePickerDialog {
         id: uhr
-        titleText: "Uhrzeit"
+        titleText: R.t("Uhrzeit", fenster.sprache)
         fields: DateTime.Hours | DateTime.Minutes
         hourMode: DateTime.TwentyFourHours
-        acceptButtonText: "OK"
-        rejectButtonText: "Abbrechen"
+        acceptButtonText: R.t("OK", fenster.sprache)
+        rejectButtonText: R.t("Abbrechen", fenster.sprache)
         onAccepted: {
             var n = new Date(seite.wann)
             n.setHours(hour, minute, 0, 0)
@@ -142,9 +142,9 @@ Page {
     Menu {
         id: menue
         MenuLayout {
-            MenuItem { text: "Mein Pass"; onClicked: pageStack.push(Qt.resolvedUrl("PassSeite.qml")) }
-            MenuItem { text: "Fahrplan"; onClicked: pageStack.push(Qt.resolvedUrl("InfoSeite.qml")) }
-            MenuItem { text: "Von und Nach tauschen"; onClicked: { var t = seite.von; seite.von = seite.nach; seite.nach = t } }
+            MenuItem { text: R.t("Mein Pass", fenster.sprache); onClicked: pageStack.push(Qt.resolvedUrl("PassSeite.qml")) }
+            MenuItem { text: R.t("Einstellungen", fenster.sprache); onClicked: pageStack.push(Qt.resolvedUrl("InfoSeite.qml")) }
+            MenuItem { text: R.t("Von und Nach tauschen", fenster.sprache); onClicked: { var t = seite.von; seite.von = seite.nach; seite.nach = t } }
         }
     }
 }

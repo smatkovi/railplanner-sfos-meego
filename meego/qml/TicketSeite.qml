@@ -22,7 +22,7 @@ Page {
     }
     Kopf {
         id: kopf
-        titel: R.isoNachDatum(reise.date)
+        titel: R.isoNachDatum(reise.date, fenster.sprache)
         untertitel: { var l = []; for (var i = 0; pass.travellers && i < pass.travellers.length; ++i) l.push(pass.travellers[i].first + " " + pass.travellers[i].last); return l.join(", ") }
         laedt: holen.laeuft
     }
@@ -69,7 +69,7 @@ Page {
                 wrapMode: Text.WordWrap
                 font.pixelSize: 18
                 color: "#8c8c8c"
-                text: "Für diesen Tag ist noch kein Zug eingecheckt (Mein Pass → Menü → Meine Fahrten)."
+                text: R.t("Für diesen Tag ist noch kein Zug eingecheckt (Mein Pass → Menü → Meine Fahrten).", fenster.sprache)
             }
             Image {
                 visible: seite.sicherheit !== ""

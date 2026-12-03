@@ -184,10 +184,10 @@ fn kurz(url: &str) -> String {
 fn transportfehler(t: &ureq::Transport) -> String {
     let text = t.to_string();
     if text.contains("Dns") || text.contains("resolve") || text.contains("lookup") {
-        "Keine Verbindung: der Server ist nicht erreichbar (kein Netz?).".into()
+        crate::sprache::t("Keine Verbindung: der Server ist nicht erreichbar (kein Netz?).", "No connection: the server cannot be reached (no network?).")
     } else if text.contains("timed out") || text.contains("Timeout") {
-        "Zeitüberschreitung: der Server antwortet nicht.".into()
+        crate::sprache::t("Zeitüberschreitung: der Server antwortet nicht.", "Timeout: the server does not answer.")
     } else {
-        format!("Netzwerkfehler: {}", text)
+        format!("{}: {}", crate::sprache::t("Netzwerkfehler", "Network error"), text)
     }
 }

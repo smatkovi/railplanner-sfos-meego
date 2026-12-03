@@ -1,4 +1,5 @@
 import QtQuick 1.1
+import "rp.js" as R
 
 // One request to the engine (as on Sailfish, components/Anfrage.qml).
 //
@@ -33,7 +34,7 @@ Item {
             try {
                 wert = JSON.parse(daten)
             } catch (e) {
-                anfrage.fehler("Unlesbare Antwort des Dienstes")
+                anfrage.fehler(R.t("Unlesbare Antwort des Dienstes", fenster.sprache))
                 return
             }
             if (ok)

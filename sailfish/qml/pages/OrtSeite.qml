@@ -6,7 +6,7 @@ import "../rp.js" as R
 // Station search in the offline timetable. Without text: recently used.
 Page {
     id: seite
-    property string titel: "Bahnhof"
+    property string titel: R.t("Bahnhof", fenster.sprache)
     property var ergebnisse: []
     property var zuletzt: []
     property string fehler: ""
@@ -26,9 +26,9 @@ Page {
         id: suche
         onFertig: {
             seite.ergebnisse = daten.stations
-            seite.fehler = daten.stations.length === 0 ? "Nichts gefunden." : ""
+            seite.fehler = daten.stations.length === 0 ? R.t("Nichts gefunden.", fenster.sprache) : ""
         }
-        onFehler: seite.fehler = R.fehlerText(text)
+        onFehler: seite.fehler = R.fehlerText(text, fenster.sprache)
     }
     Timer {
         id: warte
@@ -49,13 +49,13 @@ Page {
             SearchField {
                 id: feld
                 width: parent.width
-                placeholderText: "Bahnhof oder Ort"
+                placeholderText: R.t("Bahnhof oder Ort", fenster.sprache)
                 inputMethodHints: Qt.ImhNoPredictiveText
                 onTextChanged: warte.restart()
                 EnterKey.onClicked: if (seite.ergebnisse.length > 0) seite.nehmen(seite.ergebnisse[0])
                 Component.onCompleted: seite.feldRef = feld
             }
-            SectionHeader { text: "Zuletzt"; visible: seite.feldRef && seite.feldRef.text.length < 2 && seite.zuletzt.length > 0 }
+            SectionHeader { text: R.t("Zuletzt", fenster.sprache); visible: seite.feldRef && seite.feldRef.text.length < 2 && seite.zuletzt.length > 0 }
         }
         model: seite.feldRef && seite.feldRef.text.length >= 2 ? seite.ergebnisse : seite.zuletzt
         delegate: BackgroundItem {

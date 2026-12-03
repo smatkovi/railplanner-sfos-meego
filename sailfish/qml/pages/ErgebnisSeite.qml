@@ -18,9 +18,9 @@ Page {
         id: suche
         onFertig: {
             seite.verbindungen = daten.connections
-            seite.fehler = daten.connections.length === 0 ? "Keine Verbindung gefunden." : ""
+            seite.fehler = daten.connections.length === 0 ? R.t("Keine Verbindung gefunden.", fenster.sprache) : ""
         }
-        onFehler: seite.fehler = R.fehlerText(text)
+        onFehler: seite.fehler = R.fehlerText(text, fenster.sprache)
     }
 
     SilicaListView {
@@ -29,17 +29,17 @@ Page {
         model: seite.verbindungen
         header: PageHeader {
             title: R.ortName(seite.von) + " → " + R.ortName(seite.nach)
-            description: seite.verbindungen.length > 0 ? R.datumText(seite.verbindungen[0].date) : ""
+            description: seite.verbindungen.length > 0 ? R.datumText(seite.verbindungen[0].date, fenster.sprache) : ""
         }
         PullDownMenu {
             busy: suche.laeuft
             visible: seite.verbindungen.length > 0
-            MenuItem { text: "Früher"; onClicked: suche.senden("earlier", {}) }
+            MenuItem { text: R.t("Früher", fenster.sprache); onClicked: suche.senden("earlier", {}) }
         }
         PushUpMenu {
             busy: suche.laeuft
             visible: seite.verbindungen.length > 0
-            MenuItem { text: "Später"; onClicked: suche.senden("later", {}) }
+            MenuItem { text: R.t("Später", fenster.sprache); onClicked: suche.senden("later", {}) }
         }
         delegate: BackgroundItem {
             id: zeile
@@ -58,7 +58,7 @@ Page {
                 anchors.verticalCenter: parent.verticalCenter
                 Label {
                     visible: zeile.neuerTag
-                    text: R.datumText(c.date)
+                    text: R.datumText(c.date, fenster.sprache)
                     font.pixelSize: Theme.fontSizeExtraSmall
                     color: Theme.highlightColor
                 }
@@ -73,7 +73,7 @@ Page {
                     }
                     Label {
                         anchors { right: parent.right; baseline: zeiten.baseline }
-                        text: R.dauer(R.gesamt(c)) + "   " + (R.umstiege(c) === 0 ? "direkt" : R.umstiege(c) + "× um")
+                        text: R.dauer(R.gesamt(c)) + "   " + (R.umstiege(c) === 0 ? R.t("direkt", fenster.sprache) : R.umstiege(c) + R.t("× um", fenster.sprache))
                         font.pixelSize: Theme.fontSizeSmall
                         color: Theme.secondaryColor
                     }
