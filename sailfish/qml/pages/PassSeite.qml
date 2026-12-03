@@ -122,9 +122,15 @@ Page {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: R.t("Reisetag aktivieren …", fenster.sprache)
                 onClicked: seite.datumWaehlen(function (tag) {
-                    seite.bestaetigen(R.t("Reisetag aktivieren", fenster.sprache),
-                        R.t("Reisetag ", fenster.sprache) + R.isoNachDatum(tag, fenster.sprache) + R.t(" aktivieren?\n\nDer Tag zählt dann als einer deiner Reisetage.", fenster.sprache),
-                        "activate_day", { passId: p.id, date: tag, inout: false })
+                    var d = pageStack.push(Qt.resolvedUrl("BestaetigungSeite.qml"), {
+                        titel: R.t("Reisetag aktivieren", fenster.sprache),
+                        nachricht: R.t("Reisetag ", fenster.sprache) + R.isoNachDatum(tag, fenster.sprache) + R.t(" aktivieren", fenster.sprache)
+                                   + R.t("?\n\nDer Tag zählt dann als einer deiner Reisetage.", fenster.sprache),
+                        schalter: R.t("Dieser Reisetag enthält eine Fahrt aus dem oder ins Heimatland", fenster.sprache)
+                    })
+                    d.accepted.connect(function () {
+                        aendern.senden("activate_day", { passId: p.id, date: tag, inout: d.schalterAn })
+                    })
                 })
             }
             Repeater {
@@ -141,7 +147,12 @@ Page {
                     }
                 }
             }
-            SectionHeader { text: R.t("Heimatland-Fahrten", fenster.sprache); visible: karte.aktiviert }
+            SectionHeader { text: R.t("Heimatland-Fahrten (Ausreise/Einreise)", fenster.sprache); visible: karte.aktiviert }
+            DetailItem {
+                visible: karte.aktiviert && !!karte.p.inout && karte.p.inout.length > 0
+                label: R.t("Heimatland-Fahrten", fenster.sprache)
+                value: R.ausreisenText(karte.p, fenster.sprache)
+            }
             Repeater {
                 model: karte.p.inout || []
                 Label {
@@ -156,8 +167,8 @@ Page {
                 text: R.t("Heimatland-Fahrt eintragen …", fenster.sprache)
                 onClicked: seite.datumWaehlen(function (tag) {
                     seite.bestaetigen(R.t("Heimatland-Fahrt", fenster.sprache),
-                        R.t("Fahrt aus dem oder ins Heimatland am ", fenster.sprache) + R.isoNachDatum(tag, fenster.sprache) + R.t(" eintragen?\n\n", fenster.sprache)
-                        + R.t("Der Pass enthält zwei solche Fahrten (hinaus und zurück); bei einem Flexi-Pass braucht jede einen Reisetag.", fenster.sprache),
+                        R.t("Fahrt aus dem oder ins Heimatland am ", fenster.sprache) + R.isoNachDatum(tag, fenster.sprache)
+                        + R.t(" verwenden?\n\nWie viele solcher Fahrten dein Pass enthält, legt Eurail fest (siehe Mein Pass).", fenster.sprache),
                         "activate_inout", { passId: p.id, date: tag })
                 })
             }

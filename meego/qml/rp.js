@@ -4,6 +4,21 @@
 
 // ---- language: German texts are the keys, English is the default
 var EN = {
+"Enthält dieser Reisetag eine Fahrt aus dem oder ins Heimatland?": "Does this travel day include a journey out of or into your country of residence?",
+"Dieser Reisetag enthält eine Fahrt aus dem oder ins Heimatland": "This travel day includes a journey out of or into your country of residence",
+"Ausreise/Einreise verwenden?": "Use an outbound/inbound journey?",
+"Dieser Zug fährt in deinem Wohnland. Dafür brauchst du eine Fahrt aus dem oder ins Heimatland (Ausreise/Einreise) für den ": "This train runs in your country of residence. You need an outbound/inbound journey for ",
+".\n\nJetzt verwenden und einchecken?": ".\n\nUse one now and check in?",
+"\n\nDa du heute fährst, lässt sich das danach nicht mehr ändern.": "\n\nAs you are travelling today, you can't change this later.",
+"Reisetag ": "Activate travel day ",
+" aktivieren": "",
+" (mit Ausreise/Einreise)": " (with outbound/inbound journey)",
+"?\n\nDer Tag zählt dann als einer deiner Reisetage.": "?\n\nThe day then counts as one of your travel days.",
+" ist noch kein Reisetag aktiviert. Jetzt aktivieren und einchecken?": " no travel day is activated yet. Activate it now and check in?",
+"Fahrt aus dem oder ins Heimatland am ": "Outbound/inbound journey on ",
+" verwenden?\n\nWie viele solcher Fahrten dein Pass enthält, legt Eurail fest (siehe Mein Pass).": "?\n\nEurail sets how many such journeys your pass includes (see My pass).",
+"Heimatland-Fahrten (Ausreise/Einreise)": "Outbound/inbound journeys",
+"Nein": "No",
 "  · Ticket zeigen": "  · show ticket",
 " (bis ": " (until ",
 " (spätestens bis ": " (until ",
@@ -240,6 +255,43 @@ function isoNachDatum(s, l) { // "2026-12-12" -> "12.12.2026" / "12 Dec 2026"
     var m = String(s || "").match(/^(\d+)-(\d+)-(\d+)$/)
     return m ? tmd(parseInt(m[3], 10), parseInt(m[2], 10), m[1], l) : s
 }
+
+// ---- mobile pass: country of residence (ISO code from the pass) against
+// the country in the kernel's station names ("WIEN HBF (Austria)")
+var LAND = { AT: "Austria", BE: "Belgium", BA: "Bosnia and Herzegovina", BG: "Bulgaria", HR: "Croatia",
+    CZ: "Czech Republic", DK: "Denmark", EE: "Estonia", FI: "Finland", FR: "France", DE: "Germany",
+    GB: "Great Britain", GR: "Greece", HU: "Hungary", IE: "Ireland", IT: "Italy", LV: "Latvia",
+    LT: "Lithuania", LU: "Luxembourg", ME: "Montenegro", NL: "Netherlands", MK: "North Macedonia",
+    NO: "Norway", PL: "Poland", PT: "Portugal", RO: "Romania", RS: "Serbia", SK: "Slovakia",
+    SI: "Slovenia", ES: "Spain", SE: "Sweden", CH: "Switzerland", TR: "Turkey" }
+function wohnland(pass) {
+    var t = pass && pass.travellers ? pass.travellers : []
+    return t.length > 0 ? String(t[0].residence || "") : ""
+}
+// does this train run in (or into / out of) the traveller's country of residence?
+function imWohnland(leg, pass) {
+    var l = LAND[wohnland(pass)]
+    if (!l) return false
+    return ortLand({ name: leg.from }) === l || ortLand({ name: leg.to }) === l
+}
+function tagAktiv(pass, datum) {
+    var t = pass && pass.travels ? pass.travels : []
+    for (var i = 0; i < t.length; ++i) if (t[i].date === datum) return true
+    return false
+}
+function ausreiseAm(pass, datum) {
+    var t = pass && pass.inout ? pass.inout : []
+    for (var i = 0; i < t.length; ++i) if (t[i].date === datum) return true
+    return false
+}
+// "1 of 3 used" etc.; the number of out/in journeys comes from the server
+function ausreisenText(pass, l) {
+    var t = pass && pass.inout ? pass.inout : []
+    var n = 0
+    for (var i = 0; i < t.length; ++i) if (t[i].date) n++
+    return n + t_(" von ", l) + t.length + t_(" genutzt", l)
+}
+function t_(s, l) { return t(s, l) }
 
 function fehlerText(t, l) {
     var s = String(t || "")

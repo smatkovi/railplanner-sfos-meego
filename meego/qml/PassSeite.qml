@@ -58,9 +58,21 @@ Page {
             var w = seite.warte
             var werte = w.werte
             werte.date = tag
-            frage.stellen(w.titel, w.text.replace("%D", R.isoNachDatum(tag, fenster.sprache)), function () { aendern.senden(w.befehl, werte) })
+            var bestaetigen = function () {
+                frage.stellen(w.titel, w.text.replace("%D", R.isoNachDatum(tag, fenster.sprache)), function () { aendern.senden(w.befehl, werte) })
+            }
+            if (w.befehl === "activate_day") {
+                // like the official app's check box; the dialog opens after this one closed
+                frage.jaNein(R.t("Heimatland-Fahrten", fenster.sprache),
+                             R.t("Enthält dieser Reisetag eine Fahrt aus dem oder ins Heimatland?", fenster.sprache),
+                             function (ja) { werte.inout = ja; spaeter.aktion = bestaetigen; spaeter.start() })
+            } else {
+                bestaetigen()
+            }
         }
     }
+    // a QueryDialog cannot reopen while closing: run the next step a moment later
+    Timer { id: spaeter; interval: 350; property variant aktion: null; onTriggered: if (aktion) aktion() }
     function anzahl(a) {
         if (a === undefined || a === null) return ""
         if (typeof a === "object") return a.amount !== undefined ? a.amount : ""
@@ -130,7 +142,7 @@ Page {
                             onClicked: pageStack.push(Qt.resolvedUrl("TicketSeite.qml"), { pass: karte.p, reise: modelData })
                         }
                     }
-                    Label { x: 16; visible: karte.aktiviert; text: R.t("Heimatland-Fahrten", fenster.sprache); color: "#fdb924"; font.pixelSize: 20; height: 40; verticalAlignment: Text.AlignBottom }
+                    Label { x: 16; visible: karte.aktiviert; text: R.t("Heimatland-Fahrten (Ausreise/Einreise)", fenster.sprache) + (karte.p.inout && karte.p.inout.length > 0 ? ": " + R.ausreisenText(karte.p, fenster.sprache) : ""); color: "#fdb924"; font.pixelSize: 20; height: 40; verticalAlignment: Text.AlignBottom }
                     Repeater {
                         model: karte.p.inout ? karte.p.inout : []
                         Label { x: 16; text: modelData.date ? R.isoNachDatum(modelData.date, fenster.sprache) : R.t("frei", fenster.sprache); color: "#8c8c8c" }
@@ -140,7 +152,7 @@ Page {
                         visible: karte.aktiviert
                         text: R.t("Heimatland-Fahrt …", fenster.sprache)
                         onClicked: seite.mitDatum(R.t("Heimatland-Fahrt", fenster.sprache),
-                                                  R.t("Fahrt aus dem oder ins Heimatland am %D eintragen?\n\nDer Pass enthält zwei solche Fahrten; bei einem Flexi-Pass braucht jede einen Reisetag.", fenster.sprache),
+                                                  R.t("Fahrt aus dem oder ins Heimatland am ", fenster.sprache) + "%D" + R.t(" verwenden?\n\nWie viele solcher Fahrten dein Pass enthält, legt Eurail fest (siehe Mein Pass).", fenster.sprache),
                                                   "activate_inout", { passId: karte.p.id })
                     }
                 }

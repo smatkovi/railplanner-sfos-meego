@@ -1,7 +1,7 @@
 Name:       railplanner
 
 Summary:    Offline train connections for Europe with the Rail Planner timetable (unofficial)
-Version:    0.3.1
+Version:    0.3.2
 Release:    1
 License:    GPLv3
 URL:        https://github.com/smatkovi/railplanner-sfos-meego
@@ -50,6 +50,11 @@ desktop-file-install --delete-original \
 /usr/libexec/railplanner
 
 %changelog
+* Thu Dec 03 2026 Sebastian Matkovich <sebastian.matkovich@gmail.com> - 0.3.2-1
+- Outbound/inbound journeys as in the official app: asked when activating a
+  travel day, and on check-in for trains in the country of residence;
+  their number comes from Eurail (no fixed "two").
+
 * Thu Dec 03 2026 Sebastian Matkovich <sebastian.matkovich@gmail.com> - 0.3.1-1
 - N9: connection details and My trips did not open (QML 1 syntax), virtual
   keyboard missing when started without the session bus address.

@@ -20,17 +20,37 @@ Page {
         onFehler: { fenster.meldung(text); seite.warteCheckin = null }
     }
     Frage { id: frage }
-    function tagAktiv(d) {
-        var t = seite.pass && seite.pass.travels ? seite.pass.travels : []
-        for (var i = 0; i < t.length; ++i) if (t[i].date === d) return true
-        return false
-    }
+    // Check-in like the official app: a flexi pass needs the travel day; a
+    // train in the country of residence needs an outbound/inbound journey.
+    Timer { id: spaeter; interval: 350; property variant aktion: null; onTriggered: if (aktion) aktion() }
     function einchecken(f, leg) {
         var w = { tripId: f.id, legId: leg.id, "on": !leg.checkedIn }
-        if (leg.checkedIn || !seite.pass || !seite.pass.start || tagAktiv(leg.date)) { aendern.senden("checkin", w); return }
-        frage.stellen(R.t("Reisetag aktivieren", fenster.sprache),
-                      R.t("Für den ", fenster.sprache) + R.isoNachDatum(leg.date, fenster.sprache) + R.t(" ist noch kein Reisetag aktiviert. Jetzt aktivieren und einchecken?\n\nDer Tag zählt dann als einer deiner Reisetage.", fenster.sprache),
-                      function () { seite.warteCheckin = w; tagAn.senden("activate_day", { passId: seite.pass.id, date: leg.date, inout: false }) })
+        var p = seite.pass
+        if (leg.checkedIn || !p) { aendern.senden("checkin", w); return }
+        var heimat = R.imWohnland(leg, p)
+        var heute = leg.date === Qt.formatDate(new Date(), "yyyy-MM-dd")
+        var endgueltig = heute ? R.t("\n\nDa du heute fährst, lässt sich das danach nicht mehr ändern.", fenster.sprache) : ""
+        if (!R.tagAktiv(p, leg.date)) {
+            var tagFragen = function (io) {
+                frage.stellen(R.t("Reisetag aktivieren", fenster.sprache),
+                              R.t("Für den ", fenster.sprache) + R.isoNachDatum(leg.date, fenster.sprache)
+                              + R.t(" ist noch kein Reisetag aktiviert. Jetzt aktivieren und einchecken?", fenster.sprache)
+                              + (io ? R.t(" (mit Ausreise/Einreise)", fenster.sprache) : "") + endgueltig,
+                              function () { seite.warteCheckin = w; tagAn.senden("activate_day", { passId: p.id, date: leg.date, inout: io }) })
+            }
+            frage.jaNein(R.t("Heimatland-Fahrten", fenster.sprache),
+                         R.t("Enthält dieser Reisetag eine Fahrt aus dem oder ins Heimatland?", fenster.sprache),
+                         function (ja) { spaeter.aktion = function () { tagFragen(ja) }; spaeter.start() })
+            return
+        }
+        if (heimat && !R.ausreiseAm(p, leg.date)) {
+            frage.stellen(R.t("Ausreise/Einreise verwenden?", fenster.sprache),
+                          R.t("Dieser Zug fährt in deinem Wohnland. Dafür brauchst du eine Fahrt aus dem oder ins Heimatland (Ausreise/Einreise) für den ", fenster.sprache)
+                          + R.isoNachDatum(leg.date, fenster.sprache) + R.t(".\n\nJetzt verwenden und einchecken?", fenster.sprache) + endgueltig,
+                          function () { seite.warteCheckin = w; tagAn.senden("activate_inout", { passId: p.id, date: leg.date }) })
+            return
+        }
+        aendern.senden("checkin", w)
     }
     Kopf { id: kopf; titel: R.t("Meine Fahrten", fenster.sprache); laedt: laden.laeuft || aendern.laeuft || tagAn.laeuft }
     Flickable {
