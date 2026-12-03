@@ -1,7 +1,7 @@
 Name:       railplanner
 
 Summary:    Offline train connections for Europe with the Rail Planner timetable (unofficial)
-Version:    0.3.3
+Version:    0.3.4
 Release:    1
 License:    GPLv3
 URL:        https://github.com/smatkovi/railplanner-sfos-meego
@@ -50,6 +50,11 @@ desktop-file-install --delete-original \
 /usr/libexec/railplanner
 
 %changelog
+* Thu Dec 03 2026 Sebastian Matkovich <sebastian.matkovich@gmail.com> - 0.3.4-1
+- Travel day activation sends changePass=true like the official app
+  (checked against Rail Planner 54.9.1: dates ISO, image headers, separate
+  pass activation).
+
 * Thu Dec 03 2026 Sebastian Matkovich <sebastian.matkovich@gmail.com> - 0.3.3-1
 - 2G: no automatic pass refresh when the saved state is younger than 6 h,
   ticket images fetched right after an activation, longer timeouts, one
