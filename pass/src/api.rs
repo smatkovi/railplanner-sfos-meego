@@ -321,7 +321,7 @@ pub fn bearbeiten(k: &Kontext, befehl: &str, w: &Value) -> Result<Value, String>
             let id = s(w, "passId")?;
             let p = k.pass(id)?;
             let io = w["inout"].as_bool().unwrap_or(false);
-            let a = k.rufen("POST", &format!("mobile/passes/{}/travels/activate?changePass=false&version={}&inboundoutbound={}", id, p["version"], io),
+            let a = k.rufen("POST", &format!("mobile/passes/{}/travels/activate?changePass=true&version={}&inboundoutbound={}", id, p["version"], io),
                             Some(&json!({"date": datum(w)?})))?;
             {
                 let r = k.pass_antwort(a)?;
