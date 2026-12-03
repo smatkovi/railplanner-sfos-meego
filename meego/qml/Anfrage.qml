@@ -11,18 +11,20 @@ import QtQuick 1.1
 // auf eine verworfene Suche nie die aktuelle.
 Item {
     id: anfrage
+    // which child process: Dienst (timetable engine) or Pass (mobile pass)
+    property QtObject ziel: Dienst
     property int nummer: -1
     property bool laeuft: nummer >= 0
     signal fertig(variant daten)
     signal fehler(string text)
 
     function senden(befehl, werte) {
-        nummer = Dienst.anfrage(befehl, JSON.stringify(werte ? werte : {}))
+        nummer = ziel.anfrage(befehl, JSON.stringify(werte ? werte : {}))
     }
     function abbrechen() { nummer = -1 }
 
     Connections {
-        target: Dienst
+        target: anfrage.ziel
         onAntwort: {
             if (id !== anfrage.nummer)
                 return

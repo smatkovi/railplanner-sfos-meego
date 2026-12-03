@@ -18,6 +18,8 @@ pub struct Kontext {
     pub konto: Konto,
     ordner: PathBuf,
     passes: Mutex<Value>,
+    /// My Trip: journeys added to the pass, kept on the phone (trips.json)
+    fahrten: Mutex<Value>,
 }
 
 impl Kontext {
@@ -27,7 +29,11 @@ impl Kontext {
             .ok()
             .and_then(|b| serde_json::from_slice(&b).ok())
             .unwrap_or_else(|| json!({}));
-        Kontext { netz: Netz::neu(), konto: Konto::neu(&ordner), ordner, passes: Mutex::new(passes) }
+        let fahrten = std::fs::read(ordner.join("trips.json"))
+            .ok()
+            .and_then(|b| serde_json::from_slice(&b).ok())
+            .unwrap_or_else(|| json!([]));
+        Kontext { netz: Netz::neu(), konto: Konto::neu(&ordner), ordner, passes: Mutex::new(passes), fahrten: Mutex::new(fahrten) }
     }
 
     fn pass_merken(&self, p: &Value) {
@@ -71,6 +77,69 @@ impl Kontext {
         self.pass_merken(&p);
         Ok(zusammenfassung(&p))
     }
+}
+
+impl Kontext {
+    fn fahrten_speichern(&self, f: &Value) {
+        let _ = crate::ablage::schreiben_geheim(&self.ordner.join("trips.json"), f);
+    }
+}
+
+fn neue_id() -> String {
+    let mut r = [0u8; 8];
+    let _ = getrandom::getrandom(&mut r);
+    r.iter().map(|b| format!("{:02x}", b)).collect()
+}
+
+/// A connection of the timetable engine -> a My Trip journey.
+/// Engine shapes: date [d,m,y]; section {dep:{loc,dep},arr:{loc,arr},train?}
+fn fahrt_aus_verbindung(c: &Value) -> Result<Value, String> {
+    let d = c["date"].as_array().ok_or("Verbindung ohne Datum")?;
+    let (tag, monat, jahr) = (d[0].as_i64().unwrap_or(0), d[1].as_i64().unwrap_or(0), d[2].as_i64().unwrap_or(0));
+    // day offsets of the legs shift the date (night trains)
+    let basis = tage_seit_1970(jahr, monat, tag);
+    let mut legs = vec![];
+    for (i, s) in c["sections"].as_array().ok_or("Verbindung ohne Abschnitte")?.iter().enumerate() {
+        if s["train"].is_null() {
+            continue;
+        }
+        let ab = &s["dep"]["dep"];
+        let an = &s["arr"]["arr"];
+        let ab_tag = basis + ab[2].as_i64().unwrap_or(0);
+        legs.push(json!({
+            "id": neue_id(), "order": i, "train": s["train"], "admin": s["admin"],
+            "from": s["dep"]["loc"]["name"], "to": s["arr"]["loc"]["name"],
+            "date": datum_text(ab_tag), "dep": [ab[0], ab[1]], "arr": [an[0], an[1]],
+            "arrDate": datum_text(basis + an[2].as_i64().unwrap_or(0)),
+            "checkedIn": false
+        }));
+    }
+    if legs.is_empty() {
+        return Err("Die Verbindung hat keinen Zug.".into());
+    }
+    let erste = legs[0].clone();
+    let letzte = legs[legs.len() - 1].clone();
+    Ok(json!({
+        "id": neue_id(), "date": erste["date"], "from": erste["from"], "to": letzte["to"],
+        "dep": erste["dep"], "arr": letzte["arr"], "arrDate": letzte["arrDate"], "legs": legs
+    }))
+}
+
+fn tage_seit_1970(y: i64, m: i64, d: i64) -> i64 {
+    // inverse of srp::civil (Howard Hinnant)
+    let y = if m <= 2 { y - 1 } else { y };
+    let era = y.div_euclid(400);
+    let yoe = y - era * 400;
+    let mp = (m + 9) % 12;
+    let doy = (153 * mp + 2) / 5 + d - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    era * 146097 + doe - 719468
+}
+#[cfg(test)]
+pub fn tage_seit_1970_pub(y: i64, m: i64, d: i64) -> i64 { tage_seit_1970(y, m, d) }
+fn datum_text(t: i64) -> String {
+    let (y, m, d) = crate::srp::civil(t);
+    format!("{:04}-{:02}-{:02}", y, m, d)
 }
 
 fn fehler(a: &Antwort) -> String {
@@ -265,7 +334,67 @@ pub fn bearbeiten(k: &Kontext, befehl: &str, w: &Value) -> Result<Value, String>
                 }
                 aus[art] = json!(datei.to_string_lossy());
             }
+            let tag = reise["date"].as_str().unwrap_or("").to_string();
+            let mut legs: Vec<Value> = vec![];
+            for f in k.fahrten.lock().unwrap().as_array().cloned().unwrap_or_default() {
+                for x in f["legs"].as_array().cloned().unwrap_or_default() {
+                    if x["checkedIn"].as_bool() == Some(true) && x["date"].as_str() == Some(tag.as_str()) {
+                        legs.push(x);
+                    }
+                }
+            }
+            legs.sort_by_key(|x| x["dep"].to_string());
+            aus["legs"] = json!(legs);
             Ok(aus)
+        }
+        // ---- My Trip: journeys added to the pass, check-in per train
+        "trips" => {
+            Ok(json!({"trips": k.fahrten.lock().unwrap().clone()}))
+        }
+        "trip_add" => {
+            let f = fahrt_aus_verbindung(&w["connection"])?;
+            let mut alle = k.fahrten.lock().unwrap();
+            let l = alle.as_array_mut().ok_or("trips.json kaputt")?;
+            l.push(f.clone());
+            l.sort_by(|a, b| (a["date"].as_str(), a["dep"].to_string()).cmp(&(b["date"].as_str(), b["dep"].to_string())));
+            let kopie = alle.clone();
+            k.fahrten_speichern(&kopie);
+            Ok(json!({"trip": f, "trips": kopie}))
+        }
+        "trip_remove" => {
+            let id = s(w, "id")?;
+            let mut alle = k.fahrten.lock().unwrap();
+            if let Some(l) = alle.as_array_mut() {
+                l.retain(|f| f["id"].as_str() != Some(id));
+            }
+            let kopie = alle.clone();
+            k.fahrten_speichern(&kopie);
+            Ok(json!({"trips": kopie}))
+        }
+        // only on the phone: the official app shows the checked-in trains of
+        // the day on the ticket; the barcode does not depend on them
+        "checkin" => {
+            let id = s(w, "tripId")?;
+            let leg = s(w, "legId")?;
+            let an = w["on"].as_bool().unwrap_or(true);
+            let mut alle = k.fahrten.lock().unwrap();
+            let mut gefunden = false;
+            if let Some(l) = alle.as_array_mut() {
+                for f in l.iter_mut().filter(|f| f["id"].as_str() == Some(id)) {
+                    if let Some(legs) = f["legs"].as_array_mut() {
+                        for x in legs.iter_mut().filter(|x| x["id"].as_str() == Some(leg)) {
+                            x["checkedIn"] = json!(an);
+                            gefunden = true;
+                        }
+                    }
+                }
+            }
+            if !gefunden {
+                return Err("Unbekannte Fahrt".into());
+            }
+            let kopie = alle.clone();
+            k.fahrten_speichern(&kopie);
+            Ok(json!({"trips": kopie}))
         }
         _ => Err(format!("Unbekannter Befehl {}", befehl)),
     }

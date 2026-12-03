@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=RailPlanner
+Comment=Offline train connections and Interrail pass (unofficial)
+Exec=/opt/railplanner/bin/railplanner
+Icon=/usr/share/icons/hicolor/80x80/apps/railplanner.png
+X-Window-Icon=
+X-HildonDesk-ShowInToolbar=true
+X-Osso-Type=application/x-executable

@@ -1,5 +1,6 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import "../components"
 import "../rp.js" as R
 
 // One connection: every train with departure, arrival and (expandable)
@@ -8,9 +9,18 @@ Page {
     id: seite
     property var verbindung
 
+    Anfrage {
+        id: merken
+        ziel: Pass
+        onFertig: fenster.meldung("Zu „Meine Fahrten“ hinzugefügt.")
+        onFehler: fenster.meldung(text)
+    }
     SilicaFlickable {
         anchors.fill: parent
         contentHeight: spalte.height + Theme.paddingLarge
+        PullDownMenu {
+            MenuItem { text: "Zu meinen Fahrten (Pass)"; onClicked: merken.senden("trip_add", { connection: seite.verbindung }) }
+        }
         Column {
             id: spalte
             width: parent.width

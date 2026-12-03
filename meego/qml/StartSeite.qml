@@ -142,6 +142,7 @@ Page {
     Menu {
         id: menue
         MenuLayout {
+            MenuItem { text: "Mein Pass"; onClicked: pageStack.push(Qt.resolvedUrl("PassSeite.qml")) }
             MenuItem { text: "Fahrplan"; onClicked: pageStack.push(Qt.resolvedUrl("InfoSeite.qml")) }
             MenuItem { text: "Von und Nach tauschen"; onClicked: { var t = seite.von; seite.von = seite.nach; seite.nach = t } }
         }

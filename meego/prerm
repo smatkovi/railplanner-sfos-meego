@@ -1,0 +1,5 @@
+#!/bin/sh
+killall railplanner >/dev/null 2>&1 || true
+killall railplanner-engine >/dev/null 2>&1 || true
+killall railplanner-pass >/dev/null 2>&1 || true
+exit 0

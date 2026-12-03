@@ -140,4 +140,11 @@ mod tests {
         assert_eq!(timestamp(0), "Thu Jan 1 00:00:00 UTC 1970");
         assert_eq!(timestamp(1796310217), "Thu Dec 3 15:03:37 UTC 2026");
     }
+    #[test]
+    fn tage() {
+        for t in [0i64, 20790, 20800, 21000, -1, 365 * 60] {
+            let (y, m, d) = civil(t);
+            assert_eq!(crate::api::tage_seit_1970_pub(y, m, d), t);
+        }
+    }
 }

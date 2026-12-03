@@ -12,12 +12,13 @@ Page {
     property string barcode: ""
     property string sicherheit: ""
     property string fehler: ""
+    property var legs: []
 
     Component.onCompleted: holen.senden("ticket", { passId: pass.id, travelId: reise.id })
     Anfrage {
         id: holen
         ziel: Pass
-        onFertig: { seite.barcode = daten.barcode; seite.sicherheit = daten.security }
+        onFertig: { seite.barcode = daten.barcode; seite.sicherheit = daten.security; seite.legs = daten.legs || [] }
         onFehler: seite.fehler = text
     }
 
@@ -45,6 +46,26 @@ Page {
                     fillMode: Image.PreserveAspectFit
                     smooth: false
                 }
+            }
+            Repeater {
+                model: seite.legs
+                Label {
+                    x: Theme.horizontalPageMargin
+                    width: spalte.width - 2 * x
+                    wrapMode: Text.Wrap
+                    text: R.zeit([modelData.dep[0], modelData.dep[1], 0]) + " " + R.ortName({ name: modelData.from })
+                          + " → " + R.zeit([modelData.arr[0], modelData.arr[1], 0]) + " " + R.ortName({ name: modelData.to })
+                          + "  (" + R.zugName(modelData.train) + ")"
+                }
+            }
+            Label {
+                x: Theme.horizontalPageMargin
+                width: spalte.width - 2 * x
+                visible: !holen.laeuft && seite.barcode !== "" && seite.legs.length === 0
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeExtraSmall
+                color: Theme.secondaryColor
+                text: "Für diesen Tag ist noch kein Zug eingecheckt (Mein Pass → Meine Fahrten)."
             }
             Image {
                 visible: seite.sicherheit !== ""

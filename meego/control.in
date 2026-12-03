@@ -1,0 +1,14 @@
+Package: railplanner
+Version: @VERSION@
+Section: user/navigation
+Priority: optional
+Architecture: armel
+Depends: libqt4-declarative, libqt4-gui, qt-components, zlib1g
+Maintainer: Sebastian Matkovich <sebastian.matkovich@gmail.com>
+Description: Offline train connections and Interrail/Eurail mobile pass (unofficial)
+ Offline journey planner for European trains with the HAFAS kernel and
+ timetable imported from your own Rail Planner package, and the
+ Interrail/Eurail mobile pass. Not affiliated with Eurail B.V. or HaCon.
+Maemo-Display-Name: RailPlanner
+XB-Maemo-Icon-26:
+@ICON@

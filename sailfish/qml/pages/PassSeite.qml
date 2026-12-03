@@ -79,6 +79,11 @@ Page {
                 }
             }
             MenuItem { text: "Aktualisieren"; visible: seite.passes.length > 0; onClicked: seite.neuLaden() }
+            MenuItem {
+                text: "Meine Fahrten"
+                visible: seite.passes.length > 0
+                onClicked: pageStack.push(Qt.resolvedUrl("FahrtenSeite.qml"), { pass: seite.passes[0] })
+            }
         }
         delegate: Column {
             id: karte
