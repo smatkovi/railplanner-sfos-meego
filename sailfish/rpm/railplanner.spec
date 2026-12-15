@@ -1,7 +1,7 @@
 Name:       railplanner
 
 Summary:    Offline train connections for Europe with the Rail Planner timetable (unofficial)
-Version:    0.3.8
+Version:    0.3.10
 Release:    1
 License:    GPLv3
 URL:        https://github.com/smatkovi/railplanner-sfos-meego
@@ -50,6 +50,13 @@ desktop-file-install --delete-original \
 /usr/libexec/railplanner
 
 %changelog
+* Tue Dec 15 2026 Sebastian Matkovich <sebastian.matkovich@gmail.com> - 0.3.10-1
+- On start, the ticket opens right away when a travel day is active today
+  (from the saved pass, also offline); Back leads to the journey planner.
+* Tue Dec 15 2026 Sebastian Matkovich <sebastian.matkovich@gmail.com> - 0.3.9-1
+- "5 of 5 travel days used" right after the first one: an active pass lists
+  all its travel days as slots, only those with a date are used. Undated
+  slots are no longer counted or listed.
 * Tue Dec 15 2026 Sebastian Matkovich <sebastian.matkovich@gmail.com> - 0.3.8-1
 - Ticket showed a blank square: right after an activation the server
   answers the barcode request with a success status and a JSON body

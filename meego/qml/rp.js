@@ -328,3 +328,14 @@ function fehlerText(t, l) {
     if (m) return "Das ist die " + m[1] + "-Fassung der App; dieses Telefon braucht " + m[2] + "."
     return s === "" ? "Unbekannter Fehler" : s
 }
+// Pass and travel day for today's ticket, or null: the app opens it on start.
+function heutigesTicket(passes) {
+    var d = new Date()
+    var heute = d.getFullYear() + "-" + zwei(d.getMonth() + 1) + "-" + zwei(d.getDate())
+    for (var i = 0; passes && i < passes.length; ++i) {
+        var t = passes[i].travels || []
+        for (var j = 0; j < t.length; ++j)
+            if (t[j].date === heute && t[j].ticket) return { pass: passes[i], reise: t[j] }
+    }
+    return null
+}

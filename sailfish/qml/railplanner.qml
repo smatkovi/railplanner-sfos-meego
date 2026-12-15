@@ -31,7 +31,20 @@ ApplicationWindow {
     Anfrage { id: passSprache; ziel: Pass }
 
     function statusHolen() { st.senden("status", {}) }
-    Component.onCompleted: { einst.senden("settings", {}); statusHolen() }
+    Component.onCompleted: { einst.senden("settings", {}); statusHolen(); heute.senden("status", {}) }
+    // a travel day is active today: show the ticket straight away (from the
+    // saved pass, works offline); Back leads to the journey planner
+    Anfrage {
+        id: heute
+        ziel: Pass
+        onFertig: {
+            var h = R.heutigesTicket(daten.passes)
+            if (h && pageStack.depth === 1) {
+                pageStack.completeAnimation()
+                pageStack.push(Qt.resolvedUrl("pages/TicketSeite.qml"), { pass: h.pass, reise: h.reise })
+            }
+        }
+    }
     Anfrage {
         id: st
         onFertig: {

@@ -217,7 +217,10 @@ fn zusammenfassung(p: &Value) -> Value {
         .map(String::from)
         .or_else(|| p["product"]["productName"].as_object().and_then(|m| m.values().next()).and_then(|v| v.as_str()).map(String::from))
         .unwrap_or_default();
+    // once the pass is active the server lists every travel day of the pass
+    // as a slot; only the ones with a date have been used
     let tage: Vec<Value> = p["travels"].as_array().cloned().unwrap_or_default().iter()
+        .filter(|t| t["date"].as_str().map(|d| !d.is_empty()).unwrap_or(false))
         .map(|t| json!({"id": t["id"], "date": t["date"], "activatedOn": t["activatedOn"], "class": t["travellingClass"], "type": t["type"], "countries": t["countries"],
                         "ticket": t["travelVersion"]["barcodeToken"].is_string()}))
         .collect();

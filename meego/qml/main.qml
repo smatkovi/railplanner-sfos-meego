@@ -31,6 +31,18 @@ PageStackWindow {
         theme.inverted = true
         einst.senden("settings", {})
         statusHolen()
+        heute.senden("status", {})
+    }
+    // a travel day is active today: show the ticket straight away (from the
+    // saved pass, works offline); Back leads to the journey planner
+    Anfrage {
+        id: heute
+        ziel: Pass
+        onFertig: {
+            var h = R.heutigesTicket(daten.passes)
+            if (h && pageStack.depth === 1)
+                pageStack.push(Qt.resolvedUrl("TicketSeite.qml"), { pass: h.pass, reise: h.reise })
+        }
     }
     Anfrage {
         id: st
