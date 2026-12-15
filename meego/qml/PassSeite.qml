@@ -84,14 +84,14 @@ Page {
                 // like the official app's check box; the dialog opens after this one closed
                 frage.jaNein(R.t("Heimatland-Fahrten", fenster.sprache),
                              R.t("Enthält dieser Reisetag eine Fahrt aus dem oder ins Heimatland?", fenster.sprache),
-                             function (ja) { werte.inout = ja; spaeter.aktion = bestaetigen; spaeter.start() })
+                             function (ja) { werte.inout = ja; spaeter.nach(bestaetigen) })
             } else {
                 bestaetigen()
             }
         }
     }
     // a QueryDialog cannot reopen while closing: run the next step a moment later
-    Timer { id: spaeter; interval: 350; property variant aktion: null; onTriggered: if (aktion) aktion() }
+    Spaeter { id: spaeter }
     function anzahl(a) {
         if (a === undefined || a === null) return ""
         if (typeof a === "object") return a.amount !== undefined ? a.amount : ""

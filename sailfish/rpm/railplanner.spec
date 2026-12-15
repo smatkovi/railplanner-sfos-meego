@@ -1,7 +1,7 @@
 Name:       railplanner
 
 Summary:    Offline train connections for Europe with the Rail Planner timetable (unofficial)
-Version:    0.3.6
+Version:    0.3.7
 Release:    1
 License:    GPLv3
 URL:        https://github.com/smatkovi/railplanner-sfos-meego
@@ -50,6 +50,12 @@ desktop-file-install --delete-original \
 /usr/libexec/railplanner
 
 %changelog
+* Tue Dec 15 2026 Sebastian Matkovich <sebastian.matkovich@gmail.com> - 0.3.7-1
+- Harmattan: confirmation dialogs sent their action as soon as they opened,
+  so "Cancel" did nothing and yes/no questions ran both answers. QML 1 does
+  not store a function assigned to a variant property, it calls it right
+  away (this was also the real cause of the 0.3.5 passport bug). Callbacks
+  now live in a per-component JS file (Rueckruf.js, Spaeter.qml).
 * Tue Dec 15 2026 Sebastian Matkovich <sebastian.matkovich@gmail.com> - 0.3.6-1
 - Harmattan: the passport number never reached the pass service (QML 1
   drops the arguments of a function called from a variant property). The

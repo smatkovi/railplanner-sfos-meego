@@ -30,7 +30,7 @@ Page {
     }
     // Check-in like the official app: a flexi pass needs the travel day; a
     // train in the country of residence needs an outbound/inbound journey.
-    Timer { id: spaeter; interval: 350; property variant aktion: null; onTriggered: if (aktion) aktion() }
+    Spaeter { id: spaeter }
     function einchecken(f, leg) {
         var w = { tripId: f.id, legId: leg.id, "on": !leg.checkedIn }
         var p = seite.pass
@@ -54,7 +54,7 @@ Page {
             }
             frage.jaNein(R.t("Heimatland-Fahrten", fenster.sprache),
                          R.t("Enthält dieser Reisetag eine Fahrt aus dem oder ins Heimatland?", fenster.sprache),
-                         function (ja) { spaeter.aktion = function () { tagFragen(ja) }; spaeter.start() })
+                         function (ja) { spaeter.nach(function () { tagFragen(ja) }) })
             return
         }
         if (heimat && !R.ausreiseAm(p, leg.date)) {
