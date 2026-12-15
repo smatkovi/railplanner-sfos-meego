@@ -39,9 +39,17 @@ Page {
         onFehler: fenster.meldung(text)
     }
 
-    function bestaetigen(titel, text, befehl, werte) {
-        var d = pageStack.push(Qt.resolvedUrl("BestaetigungSeite.qml"), { titel: titel, nachricht: text })
-        d.accepted.connect(function () { aendern.senden(befehl, werte) })
+    // nummer: the server wants the passport/ID number before activation
+    function bestaetigen(titel, text, befehl, werte, nummer) {
+        var d = pageStack.push(Qt.resolvedUrl("BestaetigungSeite.qml"), {
+            titel: titel, nachricht: text,
+            feld: nummer ? R.t("Reisepass- oder Ausweisnummer", fenster.sprache) : "",
+            feldHinweis: R.t("Wie in der offiziellen App: Vor der Aktivierung kommt die Nummer des Dokuments, mit dem du reist, auf den Pass. Der Schaffner kann sie mit dem Ausweis vergleichen.", fenster.sprache)
+        })
+        d.accepted.connect(function () {
+            if (nummer) werte.passport = d.feldText
+            aendern.senden(befehl, werte)
+        })
     }
     function datumWaehlen(fertig) {
         var d = pageStack.push("Sailfish.Silica.DatePickerDialog", { date: new Date() })
@@ -115,7 +123,7 @@ Page {
                 onClicked: seite.datumWaehlen(function (tag) {
                     seite.bestaetigen(R.t("Pass aktivieren", fenster.sprache),
                         R.t("Erster Gültigkeitstag: ", fenster.sprache) + R.isoNachDatum(tag, fenster.sprache) + R.t(".\n\nAb diesem Tag läuft die Gültigkeit des Passes.", fenster.sprache),
-                        "activate_pass", { passId: p.id, date: tag })
+                        "activate_pass", { passId: p.id, date: tag }, p.needPassport)
                 })
             }
             Button {

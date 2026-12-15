@@ -47,13 +47,19 @@ Page {
                 titel: R.t("Reisetag aktivieren", fenster.sprache),
                 nachricht: R.t("Für den ", fenster.sprache) + R.isoNachDatum(leg.date, fenster.sprache)
                            + R.t(" ist noch kein Reisetag aktiviert. Jetzt aktivieren und einchecken?", fenster.sprache)
-                           + (heimat ? R.t(" (mit Ausreise/Einreise)", fenster.sprache) : "") + endgueltig,
+                           + (heimat ? R.t(" (mit Ausreise/Einreise)", fenster.sprache) : "")
+                           + (p.start ? "" : R.t("\n\nDer Pass wird dabei ab diesem Tag aktiviert (Beginn der Gültigkeit).", fenster.sprache)) + endgueltig,
                 schalter: R.t("Dieser Reisetag enthält eine Fahrt aus dem oder ins Heimatland", fenster.sprache),
-                schalterAn: heimat
+                schalterAn: heimat,
+                // a pass that is not active yet starts on this day; the server wants the passport/ID number first
+                feld: (!p.start && p.needPassport) ? R.t("Reisepass- oder Ausweisnummer", fenster.sprache) : "",
+                feldHinweis: R.t("Wie in der offiziellen App: Vor der Aktivierung kommt die Nummer des Dokuments, mit dem du reist, auf den Pass. Der Schaffner kann sie mit dem Ausweis vergleichen.", fenster.sprache)
             })
             d.accepted.connect(function () {
                 seite.warteCheckin = w
-                tagAn.senden("activate_day", { passId: p.id, date: leg.date, inout: d.schalterAn })
+                var werte = { passId: p.id, date: leg.date, inout: d.schalterAn }
+                if (d.feld !== "") werte.passport = d.feldText
+                tagAn.senden("activate_day", werte)
             })
             return
         }

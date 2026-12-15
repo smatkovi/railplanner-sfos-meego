@@ -222,7 +222,35 @@ fn zusammenfassung(p: &Value) -> Value {
         "start": p["startDate"], "end": p["endDate"], "expiry": p["expiryDate"],
         "firstActivation": p["firstPossibleActivationDate"],
         "travellers": reisende, "travels": tage, "inout": p["inboundoutbound"],
+        "needPassport": !reisepass_da(p),
     })
+}
+
+fn reisepass_da(p: &Value) -> bool {
+    p["travellers"].as_array().map(|l| !l.is_empty() && l.iter().all(|t| t["passportNumber"].as_str().map_or(false, |n| !n.trim().is_empty()))).unwrap_or(false)
+}
+
+/// Like the official app before activating: the traveller's passport (or ID
+/// card) number goes onto the pass, PATCH .../travellers/{id}, unless the
+/// same number is already there. Without it the server answers 400.
+fn reisepass_setzen(k: &Kontext, id: &str, w: &Value) -> Result<(), String> {
+    let nummer = match w["passport"].as_str().map(|n| n.trim().to_uppercase()).filter(|n| !n.is_empty()) {
+        Some(n) => n,
+        None => {
+            if reisepass_da(&k.pass(id)?) { return Ok(()); }
+            return Err(crate::sprache::t("Für die Aktivierung braucht der Pass deine Reisepass- oder Ausweisnummer.",
+                                         "Activation needs your passport or ID card number."));
+        }
+    };
+    let p = k.pass(id)?;
+    for t in p["travellers"].as_array().cloned().unwrap_or_default() {
+        if t["passportNumber"].as_str() == Some(nummer.as_str()) { continue; }
+        let tid = t["id"].as_i64().ok_or("traveller id fehlt")?;
+        let v = k.pass(id)?["version"].clone();
+        let a = k.rufen("PATCH", &format!("mobile/passes/{}/travellers/{}?version={}", id, tid, v), Some(&json!({"passportNumber": nummer})))?;
+        k.pass_antwort(a)?;
+    }
+    Ok(())
 }
 
 fn s<'a>(w: &'a Value, k: &str) -> Result<&'a str, String> {
@@ -296,8 +324,10 @@ pub fn bearbeiten(k: &Kontext, befehl: &str, w: &Value) -> Result<Value, String>
         // first travel day = start of validity
         "activate_pass" => {
             let id = s(w, "passId")?;
+            let tag = datum(w)?;
+            reisepass_setzen(k, id, w)?;
             let p = k.pass(id)?;
-            let a = k.rufen("POST", &format!("mobile/passes/{}/activate?version={}", id, p["version"]), Some(&json!({"date": datum(w)?})))?;
+            let a = k.rufen("POST", &format!("mobile/passes/{}/activate?version={}", id, p["version"]), Some(&json!({"date": tag})))?;
             {
                 let r = k.pass_antwort(a)?;
                 k.bilder_vorladen(id);
@@ -319,6 +349,15 @@ pub fn bearbeiten(k: &Kontext, befehl: &str, w: &Value) -> Result<Value, String>
         // a travel day (flexi pass); inout: the day also holds a home country trip
         "activate_day" => {
             let id = s(w, "passId")?;
+            let tag = datum(w)?;
+            // pass not active yet: first activate it from this day on, as the
+            // official app does in its own step before any travel day
+            if !k.pass(id)?["startDate"].is_string() {
+                reisepass_setzen(k, id, w)?;
+                let p = k.pass(id)?;
+                let a = k.rufen("POST", &format!("mobile/passes/{}/activate?version={}", id, p["version"]), Some(&json!({"date": tag})))?;
+                k.pass_antwort(a)?;
+            }
             let p = k.pass(id)?;
             let io = w["inout"].as_bool().unwrap_or(false);
             let a = k.rufen("POST", &format!("mobile/passes/{}/travels/activate?changePass=true&version={}&inboundoutbound={}", id, p["version"], io),

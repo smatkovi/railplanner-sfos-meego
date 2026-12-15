@@ -10,6 +10,11 @@ Dialog {
     // optional switch, e.g. "this travel day includes an outbound/inbound journey"
     property string schalter: ""
     property alias schalterAn: sw.checked
+    // optional text field, e.g. the passport number the server wants first
+    property string feld: ""
+    property string feldHinweis: ""
+    readonly property string feldText: eingabe.text.replace(/\s/g, "").toUpperCase()
+    canAccept: feld === "" || feldText !== ""
     Column {
         width: parent.width
         spacing: Theme.paddingLarge
@@ -26,6 +31,25 @@ Dialog {
             x: Theme.horizontalPageMargin
             width: parent.width - 2 * x
             text: dialog.nachricht
+            wrapMode: Text.Wrap
+        }
+        TextField {
+            id: eingabe
+            visible: dialog.feld !== ""
+            width: parent.width
+            label: dialog.feld
+            placeholderText: dialog.feld
+            inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
+            EnterKey.enabled: dialog.canAccept
+            EnterKey.onClicked: dialog.accept()
+        }
+        Label {
+            x: Theme.horizontalPageMargin
+            width: parent.width - 2 * x
+            visible: dialog.feld !== "" && dialog.feldHinweis !== ""
+            text: dialog.feldHinweis
+            font.pixelSize: Theme.fontSizeSmall
+            color: Theme.secondaryHighlightColor
             wrapMode: Text.Wrap
         }
         TextSwitch {

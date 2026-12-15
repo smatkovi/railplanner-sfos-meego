@@ -39,11 +39,18 @@ Page {
         onFehler: fenster.meldung(text)
     }
     Frage { id: frage }
+    Eingabe { id: eingabe }
+    // the server wants the traveller's passport/ID number before activation
+    function nummerHolen(weiter) {
+        eingabe.fragen(R.t("Reisepass- oder Ausweisnummer", fenster.sprache),
+                       R.t("Wie in der offiziellen App: Vor der Aktivierung kommt die Nummer des Dokuments, mit dem du reist, auf den Pass. Der Schaffner kann sie mit dem Ausweis vergleichen.", fenster.sprache),
+                       function (n) { spaeter.aktion = function () { weiter(n) }; spaeter.start() })
+    }
 
     // date picker -> confirmation -> command
     property variant warte: null
-    function mitDatum(titel, text, befehl, werte) {
-        seite.warte = { titel: titel, text: text, befehl: befehl, werte: werte }
+    function mitDatum(titel, text, befehl, werte, nummer) {
+        seite.warte = { titel: titel, text: text, befehl: befehl, werte: werte, nummer: !!nummer }
         var h = new Date()
         datum.year = h.getFullYear(); datum.month = h.getMonth() + 1; datum.day = h.getDate()
         datum.open()
@@ -66,6 +73,8 @@ Page {
                 frage.jaNein(R.t("Heimatland-Fahrten", fenster.sprache),
                              R.t("Enthält dieser Reisetag eine Fahrt aus dem oder ins Heimatland?", fenster.sprache),
                              function (ja) { werte.inout = ja; spaeter.aktion = bestaetigen; spaeter.start() })
+            } else if (w.nummer) {
+                seite.nummerHolen(function (n) { werte.passport = n; bestaetigen() })
             } else {
                 bestaetigen()
             }
@@ -124,7 +133,7 @@ Page {
                         visible: !karte.aktiviert
                         text: R.t("Pass aktivieren …", fenster.sprache)
                         onClicked: seite.mitDatum(R.t("Pass aktivieren", fenster.sprache), R.t("Erster Gültigkeitstag: %D.\n\nAb diesem Tag läuft die Gültigkeit des Passes.", fenster.sprache),
-                                                  "activate_pass", { passId: karte.p.id })
+                                                  "activate_pass", { passId: karte.p.id }, karte.p.needPassport)
                     }
                     Button {
                         anchors.horizontalCenter: parent.horizontalCenter

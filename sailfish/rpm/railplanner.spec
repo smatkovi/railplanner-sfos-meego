@@ -1,7 +1,7 @@
 Name:       railplanner
 
 Summary:    Offline train connections for Europe with the Rail Planner timetable (unofficial)
-Version:    0.3.4
+Version:    0.3.5
 Release:    1
 License:    GPLv3
 URL:        https://github.com/smatkovi/railplanner-sfos-meego
@@ -50,6 +50,12 @@ desktop-file-install --delete-original \
 /usr/libexec/railplanner
 
 %changelog
+* Tue Dec 15 2026 Sebastian Matkovich <sebastian.matkovich@gmail.com> - 0.3.5-1
+- Pass activation sends the traveller's passport/ID number first
+  (PATCH travellers/{id}, as Rail Planner 54.9.1 does); without it the
+  server answers HTTP 400 "no passport number provided".
+- Activating a travel day on a pass that is not active yet activates the
+  pass from that day first.
 * Thu Dec 03 2026 Sebastian Matkovich <sebastian.matkovich@gmail.com> - 0.3.4-1
 - Travel day activation sends changePass=true like the official app
   (checked against Rail Planner 54.9.1: dates ISO, image headers, separate

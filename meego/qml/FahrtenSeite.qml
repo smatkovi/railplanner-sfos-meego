@@ -20,6 +20,7 @@ Page {
         onFehler: { fenster.meldung(text); seite.warteCheckin = null }
     }
     Frage { id: frage }
+    Eingabe { id: eingabe }
     // Check-in like the official app: a flexi pass needs the travel day; a
     // train in the country of residence needs an outbound/inbound journey.
     Timer { id: spaeter; interval: 350; property variant aktion: null; onTriggered: if (aktion) aktion() }
@@ -31,16 +32,28 @@ Page {
         var heute = leg.date === Qt.formatDate(new Date(), "yyyy-MM-dd")
         var endgueltig = heute ? R.t("\n\nDa du heute fährst, lässt sich das danach nicht mehr ändern.", fenster.sprache) : ""
         if (!R.tagAktiv(p, leg.date)) {
-            var tagFragen = function (io) {
+            // a pass that is not active yet starts on this day (pass service)
+            var passStart = p.start ? "" : R.t("\n\nDer Pass wird dabei ab diesem Tag aktiviert (Beginn der Gültigkeit).", fenster.sprache)
+            var tagFragen = function (io, nummer) {
+                var werte = { passId: p.id, date: leg.date, inout: io }
+                if (nummer) werte.passport = nummer
                 frage.stellen(R.t("Reisetag aktivieren", fenster.sprache),
                               R.t("Für den ", fenster.sprache) + R.isoNachDatum(leg.date, fenster.sprache)
                               + R.t(" ist noch kein Reisetag aktiviert. Jetzt aktivieren und einchecken?", fenster.sprache)
-                              + (io ? R.t(" (mit Ausreise/Einreise)", fenster.sprache) : "") + endgueltig,
-                              function () { seite.warteCheckin = w; tagAn.senden("activate_day", { passId: p.id, date: leg.date, inout: io }) })
+                              + (io ? R.t(" (mit Ausreise/Einreise)", fenster.sprache) : "") + passStart + endgueltig,
+                              function () { seite.warteCheckin = w; tagAn.senden("activate_day", werte) })
+            }
+            var nachFrage = function (io) {
+                if (!p.start && p.needPassport)
+                    eingabe.fragen(R.t("Reisepass- oder Ausweisnummer", fenster.sprache),
+                                   R.t("Wie in der offiziellen App: Vor der Aktivierung kommt die Nummer des Dokuments, mit dem du reist, auf den Pass. Der Schaffner kann sie mit dem Ausweis vergleichen.", fenster.sprache),
+                                   function (n) { spaeter.aktion = function () { tagFragen(io, n) }; spaeter.start() })
+                else
+                    tagFragen(io, "")
             }
             frage.jaNein(R.t("Heimatland-Fahrten", fenster.sprache),
                          R.t("Enthält dieser Reisetag eine Fahrt aus dem oder ins Heimatland?", fenster.sprache),
-                         function (ja) { spaeter.aktion = function () { tagFragen(ja) }; spaeter.start() })
+                         function (ja) { spaeter.aktion = function () { nachFrage(ja) }; spaeter.start() })
             return
         }
         if (heimat && !R.ausreiseAm(p, leg.date)) {
