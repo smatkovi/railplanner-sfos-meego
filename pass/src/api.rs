@@ -170,6 +170,12 @@ fn datum_text(t: i64) -> String {
     format!("{:04}-{:02}-{:02}", y, m, d)
 }
 
+/// PNG, JPEG, GIF or WebP by their magic bytes.
+fn ist_bild(b: &[u8]) -> bool {
+    b.starts_with(b"\x89PNG") || b.starts_with(b"\xff\xd8\xff") || b.starts_with(b"GIF8")
+        || (b.len() > 12 && &b[0..4] == b"RIFF" && &b[8..12] == b"WEBP")
+}
+
 fn fehler(a: &Antwort) -> String {
     let v: Value = serde_json::from_str(&a.text).unwrap_or(Value::Null);
     let code = v["code"].as_str().unwrap_or("");
@@ -416,12 +422,20 @@ pub fn bearbeiten(k: &Kontext, befehl: &str, w: &Value) -> Result<Value, String>
                 let tok = v[tk].as_str().ok_or_else(|| crate::sprache::t("Für diesen Tag gibt es noch kein Ticket.", "There is no ticket for this day yet."))?;
                 let ver = v[vk].as_str().unwrap_or("");
                 let datei = k.ordner.join("img").join(format!("{}-{}-{}-{}.png", id, t, art, ver));
+                // an earlier version cached the server's "not generated yet"
+                // JSON as the image: drop anything that is not a picture
+                if datei.exists() && !std::fs::read(&datei).map(|b| ist_bild(&b)).unwrap_or(false) {
+                    let _ = std::fs::remove_file(&datei);
+                }
                 if !datei.exists() {
                     let mut kopf = k.kopf(false)?;
                     kopf.push((hk.to_string(), tok.to_string()));
                     kopf.push((hv.to_string(), ver.to_string()));
                     let (st, roh) = k.netz.holen_roh_mit(&format!("{}mobile/passes/{}/travels/{}/{}", PASS_API, id, t, pfad), &kopf)?;
-                    if st >= 400 {
+                    // right after an activation the server answers with a
+                    // success status and a JSON body ("FILE_HAS_NOT_BEEN_
+                    // GENERATED_YET") instead of the image
+                    if st >= 400 || !ist_bild(&roh) {
                         let a = Antwort { status: st, text: String::from_utf8_lossy(&roh).into_owned(), ort: None };
                         return Err(fehler(&a));
                     }
