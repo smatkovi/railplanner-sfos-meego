@@ -33,6 +33,14 @@ fn main() {
         println!("{}", k.iter().map(|b| format!("{:02x}", b)).collect::<String>());
         return;
     }
+    // language from the interface's settings.json, so a restarted service
+    // does not fall back to English until the next "lang" command
+    if let Some(l) = ablage::ordner().parent()
+        .and_then(|d| std::fs::read(d.join("settings.json")).ok())
+        .and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok())
+        .and_then(|v| v["lang"].as_str().map(String::from)) {
+        sprache::setzen(&l);
+    }
     let kontext = Arc::new(api::Kontext::neu(ablage::ordner()));
     let aus = Arc::new(Mutex::new(std::io::stdout()));
     let mut faeden = Vec::new();

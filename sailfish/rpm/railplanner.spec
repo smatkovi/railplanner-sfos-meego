@@ -1,7 +1,7 @@
 Name:       railplanner
 
 Summary:    Offline train connections for Europe with the Rail Planner timetable (unofficial)
-Version:    0.3.5
+Version:    0.3.6
 Release:    1
 License:    GPLv3
 URL:        https://github.com/smatkovi/railplanner-sfos-meego
@@ -50,6 +50,14 @@ desktop-file-install --delete-original \
 /usr/libexec/railplanner
 
 %changelog
+* Tue Dec 15 2026 Sebastian Matkovich <sebastian.matkovich@gmail.com> - 0.3.6-1
+- Harmattan: the passport number never reached the pass service (QML 1
+  drops the arguments of a function called from a variant property). The
+  number is now stored on the pass in its own step (new "passport"
+  command), entered from a signal-based sheet; pass page shows whether it
+  is on file.
+- Pass service reads the language from settings.json at start, so a
+  restarted service answers in German right away.
 * Tue Dec 15 2026 Sebastian Matkovich <sebastian.matkovich@gmail.com> - 0.3.5-1
 - Pass activation sends the traveller's passport/ID number first
   (PATCH travellers/{id}, as Rail Planner 54.9.1 does); without it the

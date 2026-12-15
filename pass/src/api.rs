@@ -321,6 +321,14 @@ pub fn bearbeiten(k: &Kontext, befehl: &str, w: &Value) -> Result<Value, String>
             }
             Ok(json!({"passes": aus}))
         }
+        // passport/ID number onto the pass on its own (the Harmattan interface
+        // sends it first, then activates)
+        "passport" => {
+            let id = s(w, "passId")?;
+            s(w, "passport")?;
+            reisepass_setzen(k, id, w)?;
+            Ok(zusammenfassung(&k.pass(id)?))
+        }
         // first travel day = start of validity
         "activate_pass" => {
             let id = s(w, "passId")?;

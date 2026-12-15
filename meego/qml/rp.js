@@ -4,6 +4,10 @@
 
 // ---- language: German texts are the keys, English is the default
 var EN = {
+"Nummer gespeichert. Jetzt kannst du den Pass aktivieren.": "Number saved. You can activate the pass now.",
+"Nummer gespeichert. Tippe den Schalter noch einmal an.": "Number saved. Tap the switch again.",
+"fehlt – antippen": "missing – tap here",
+"hinterlegt": "on file",
 "Reisepass- oder Ausweisnummer": "Passport or ID card number",
 "Wie in der offiziellen App: Vor der Aktivierung kommt die Nummer des Dokuments, mit dem du reist, auf den Pass. Der Schaffner kann sie mit dem Ausweis vergleichen.": "As in the official app: before activation, the number of the document you travel with is added to the pass. The conductor can compare it with your ID.",
 "\n\nDer Pass wird dabei ab diesem Tag aktiviert (Beginn der Gültigkeit).": "\n\nThis also activates the pass from this day on (start of validity).",

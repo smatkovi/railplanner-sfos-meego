@@ -3,20 +3,22 @@ import com.nokia.meego 1.1
 import "rp.js" as R
 
 // One line of text before a server change, e.g. the passport number.
-//   eingabe.fragen("Titel", "Hinweis", function (text) { ... })
+//   Eingabe { id: eingabe; onEingegeben: ... text ... }
+//   eingabe.fragen("Titel", "Hinweis")
+// A signal, not a stored callback: QML 1 on Harmattan drops the arguments
+// of a function called from a variant property (tested on the N9).
 Sheet {
     id: d
-    property variant aktion: null
+    signal eingegeben(string text)
     property string titel: ""
     property string hinweis: ""
     acceptButtonText: R.t("Weiter", fenster.sprache)
     rejectButtonText: R.t("Abbrechen", fenster.sprache)
-    function fragen(t, h, f) {
+    function fragen(t, h) {
         d.acceptButtonText = R.t("Weiter", fenster.sprache)
         d.rejectButtonText = R.t("Abbrechen", fenster.sprache)
         d.titel = t
         d.hinweis = h
-        d.aktion = f
         feld.text = ""
         d.open()
         feld.forceActiveFocus()
@@ -44,7 +46,7 @@ Sheet {
     onAccepted: {
         var t = feld.text.replace(/\s/g, "").toUpperCase()
         feld.platformCloseSoftwareInputPanel()
-        if (t !== "" && d.aktion) d.aktion(t)
+        if (t !== "") d.eingegeben(t)
     }
     onRejected: feld.platformCloseSoftwareInputPanel()
 }
