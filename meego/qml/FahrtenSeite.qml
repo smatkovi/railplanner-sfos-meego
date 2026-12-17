@@ -52,9 +52,10 @@ Page {
                               + (io ? R.t(" (mit Ausreise/Einreise)", fenster.sprache) : "") + passStart + endgueltig,
                               function () { seite.warteCheckin = w; tagAn.senden("activate_day", { passId: p.id, date: leg.date, inout: io }) })
             }
-            frage.jaNein(R.t("Heimatland-Fahrten", fenster.sprache),
-                         R.t("Enthält dieser Reisetag eine Fahrt aus dem oder ins Heimatland?", fenster.sprache),
-                         function (ja) { spaeter.nach(function () { tagFragen(ja) }) })
+            // like the official app: no question -- the outbound/inbound
+            // journey is used only when this train runs in the country of
+            // residence (InOutRequireForLegUseCase); otherwise just the day
+            tagFragen(heimat)
             return
         }
         if (heimat && !R.ausreiseAm(p, leg.date)) {

@@ -1,7 +1,7 @@
 Name:       railplanner
 
 Summary:    Offline train connections for Europe with the Rail Planner timetable (unofficial)
-Version:    0.3.10
+Version:    0.3.11
 Release:    1
 License:    GPLv3
 URL:        https://github.com/smatkovi/railplanner-sfos-meego
@@ -50,6 +50,13 @@ desktop-file-install --delete-original \
 /usr/libexec/railplanner
 
 %changelog
+* Thu Dec 17 2026 Sebastian Matkovich <sebastian.matkovich@gmail.com> - 0.3.11-1
+- MeeGo: no more "does this day include a home country trip?" question.
+  As in the official app, the outbound/inbound journey is used only when a
+  train in the country of residence is checked in; a day activated on the
+  pass page never takes one.
+- MeeGo: press and hold a future travel day or home country trip on the
+  pass page to give it back.
 * Tue Dec 15 2026 Sebastian Matkovich <sebastian.matkovich@gmail.com> - 0.3.10-1
 - On start, the ticket opens right away when a travel day is active today
   (from the saved pass, also offline); Back leads to the journey planner.

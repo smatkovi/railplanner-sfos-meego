@@ -80,15 +80,23 @@ Page {
             var bestaetigen = function () {
                 frage.stellen(w.titel, w.text.replace("%D", R.isoNachDatum(tag, fenster.sprache)), function () { aendern.senden(w.befehl, werte) })
             }
-            if (w.befehl === "activate_day") {
-                // like the official app's check box; the dialog opens after this one closed
-                frage.jaNein(R.t("Heimatland-Fahrten", fenster.sprache),
-                             R.t("Enthält dieser Reisetag eine Fahrt aus dem oder ins Heimatland?", fenster.sprache),
-                             function (ja) { werte.inout = ja; spaeter.nach(bestaetigen) })
-            } else {
-                bestaetigen()
-            }
+            // A day activated here never takes an outbound/inbound journey:
+            // that is added only when a train in the country of residence is
+            // checked in (Meine Fahrten), as in the official app. Asking here
+            // used up journeys by mistake.
+            if (w.befehl === "activate_day") werte.inout = false
+            bestaetigen()
         }
+    }
+    // Give back a travel day or home country trip. Eurail only allows it for
+    // days that have not begun (INBOUND_OUTBOUND_DATE_IN_THE_PAST_OR_TODAY).
+    function zuruecknehmen(titel, tag, befehl, werte) {
+        if (!tag || tag <= Qt.formatDate(new Date(), "yyyy-MM-dd")) {
+            fenster.meldung(R.t("Heute oder früher lässt sich das nicht mehr zurücknehmen.", fenster.sprache))
+            return
+        }
+        frage.stellen(titel, R.isoNachDatum(tag, fenster.sprache) + R.t(" zurücknehmen? Er wird wieder frei.", fenster.sprache),
+                      function () { aendern.senden(befehl, werte) })
     }
     // a QueryDialog cannot reopen while closing: run the next step a moment later
     Spaeter { id: spaeter }
@@ -166,12 +174,20 @@ Page {
                             titel: R.t("Reisetag", fenster.sprache)
                             wert: R.isoNachDatum(modelData.date, fenster.sprache) + (modelData.ticket ? R.t("  · Ticket zeigen", fenster.sprache) : "")
                             onClicked: pageStack.push(Qt.resolvedUrl("TicketSeite.qml"), { pass: karte.p, reise: modelData })
+                            // like the official app: a day that has not begun can be given back
+                            onPressAndHold: seite.zuruecknehmen(R.t("Reisetag zurücknehmen", fenster.sprache), modelData.date,
+                                                                "deactivate_day", { passId: karte.p.id, travelId: modelData.id })
                         }
                     }
                     Label { x: 16; visible: karte.aktiviert; text: R.t("Heimatland-Fahrten (Ausreise/Einreise)", fenster.sprache) + (karte.p.inout && karte.p.inout.length > 0 ? ": " + R.ausreisenText(karte.p, fenster.sprache) : ""); color: "#fdb924"; font.pixelSize: 20; height: 40; verticalAlignment: Text.AlignBottom }
                     Repeater {
                         model: karte.p.inout ? karte.p.inout : []
-                        Label { x: 16; text: modelData.date ? R.isoNachDatum(modelData.date, fenster.sprache) : R.t("frei", fenster.sprache); color: "#8c8c8c" }
+                        Zeile {
+                            titel: R.t("Heimatland-Fahrt", fenster.sprache)
+                            wert: modelData.date ? R.isoNachDatum(modelData.date, fenster.sprache) : R.t("frei", fenster.sprache)
+                            onPressAndHold: if (modelData.date) seite.zuruecknehmen(R.t("Heimatland-Fahrt zurücknehmen", fenster.sprache), modelData.date,
+                                                                                    "deactivate_inout", { passId: karte.p.id, inoutId: modelData.id })
+                        }
                     }
                     Button {
                         anchors.horizontalCenter: parent.horizontalCenter
